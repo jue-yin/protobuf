@@ -433,33 +433,41 @@ uint64_t Message::ComputeHashValue() const {
           
           // Hash key directly based on its type (no string conversion needed)
           switch (key.type()) {
-            case FieldDescriptor::CPPTYPE_STRING:
-              key_hash = XXH64(key.GetStringValue().data(), key.GetStringValue().size(), 0);
+            case FieldDescriptor::CPPTYPE_STRING:{
+              std::string string_value = key.GetStringValue();
+              key_hash = XXH64(string_value.data(), string_value.size(), 0);
               break;
-            case FieldDescriptor::CPPTYPE_INT64:
+            }
+            case FieldDescriptor::CPPTYPE_INT64:{
               int64_t int64_value = key.GetInt64Value();
               key_hash = XXH64(&int64_value, sizeof(int64_value), 0);
               break;
-            case FieldDescriptor::CPPTYPE_INT32:
+            }
+            case FieldDescriptor::CPPTYPE_INT32:{
               int32_t int32_value = key.GetInt32Value();
               key_hash = XXH64(&int32_value, sizeof(int32_value), 0);
               break;
-            case FieldDescriptor::CPPTYPE_UINT64:
+            }
+            case FieldDescriptor::CPPTYPE_UINT64:{
               uint64_t uint64_value = key.GetUInt64Value();
               key_hash = XXH64(&uint64_value, sizeof(uint64_value), 0);
               break;
-            case FieldDescriptor::CPPTYPE_UINT32:
+            }
+            case FieldDescriptor::CPPTYPE_UINT32:{
               uint32_t uint32_value = key.GetUInt32Value();
               key_hash = XXH64(&uint32_value, sizeof(uint32_value), 0);
               break;
-            case FieldDescriptor::CPPTYPE_BOOL:
+            }
+            case FieldDescriptor::CPPTYPE_BOOL:{
               bool bool_value = key.GetBoolValue();
               key_hash = XXH64(&bool_value, sizeof(bool_value), 0);
               break;
-            default:
+            }
+            default:{
               // For unsupported key types, use a default hash
               key_hash = 0;
               break;
+            }
           }
           
           // Hash value using a simplified approach for MapValueRef
