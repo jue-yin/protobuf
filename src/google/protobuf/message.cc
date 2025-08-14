@@ -134,33 +134,50 @@ uint64_t HashMapValue(const MapValueRef& value, FieldDescriptor::CppType cpp_typ
 uint64_t HashFieldValue(const Reflection* reflection, const Message& message, 
                        const FieldDescriptor* field, int index = -1) {
   switch (field->cpp_type()) {
-    case FieldDescriptor::CPPTYPE_INT32:
-      return index >= 0 ? reflection->GetRepeatedInt32(message, field, index)
+    case FieldDescriptor::CPPTYPE_INT32:{
+      int32_t val = index >= 0 ? reflection->GetRepeatedInt32(message, field, index)
                        : reflection->GetInt32(message, field);
-    case FieldDescriptor::CPPTYPE_INT64:
-      return index >= 0 ? reflection->GetRepeatedInt64(message, field, index)
+      return XXH64(&val, sizeof(val), 0);
+    }
+    case FieldDescriptor::CPPTYPE_INT64:{
+      int64_t val = index >= 0 ? reflection->GetRepeatedInt64(message, field, index)
                        : reflection->GetInt64(message, field);
-    case FieldDescriptor::CPPTYPE_UINT32:
-      return index >= 0 ? reflection->GetRepeatedUInt32(message, field, index)
+      return XXH64(&val, sizeof(val), 0);
+    }
+    case FieldDescriptor::CPPTYPE_UINT32:{
+      uint32_t val = index >= 0 ? reflection->GetRepeatedUInt32(message, field, index)
+                       : reflection->GetUInt32(message, field);
+      return XXH64(&val, sizeof(val), 0);
+    }
+    case FieldDescriptor::CPPTYPE_UINT64:{
+      uint64_t val = index >= 0 ? reflection->GetRepeatedUInt64(message, field, index)
                        : reflection->GetUInt64(message, field);
-    case FieldDescriptor::CPPTYPE_UINT64:
-      return index >= 0 ? reflection->GetRepeatedUInt64(message, field, index)
-                       : reflection->GetUInt64(message, field);
-    case FieldDescriptor::CPPTYPE_DOUBLE:
-      return absl::HashOf(index >= 0 ? reflection->GetRepeatedDouble(message, field, index)
-                                    : reflection->GetDouble(message, field));
-    case FieldDescriptor::CPPTYPE_FLOAT:
-      return absl::HashOf(index >= 0 ? reflection->GetRepeatedFloat(message, field, index)
-                                    : reflection->GetFloat(message, field));
-    case FieldDescriptor::CPPTYPE_BOOL:
+      return XXH64(&val, sizeof(val), 0);
+    }
+    case FieldDescriptor::CPPTYPE_DOUBLE:{
+      double val = index >= 0 ? reflection->GetRepeatedDouble(message, field, index)
+                       : reflection->GetDouble(message, field);
+      return XXH64(&val, sizeof(val), 0);
+    }
+    case FieldDescriptor::CPPTYPE_FLOAT:{
+      float val = index >= 0 ? reflection->GetRepeatedFloat(message, field, index)
+                       : reflection->GetFloat(message, field);
+      return XXH64(&val, sizeof(val), 0);
+    }
+    case FieldDescriptor::CPPTYPE_BOOL:{
+      bool val = index >= 0 ? reflection->GetRepeatedBool(message, field, index)
       return index >= 0 ? reflection->GetRepeatedBool(message, field, index)
                        : reflection->GetBool(message, field);
-    case FieldDescriptor::CPPTYPE_ENUM:
-      return index >= 0 ? reflection->GetRepeatedEnumValue(message, field, index)
+    case FieldDescriptor::CPPTYPE_ENUM:{
+      int32_t val = index >= 0 ? reflection->GetRepeatedEnumValue(message, field, index)
                        : reflection->GetEnumValue(message, field);
+      return XXH64(&val, sizeof(val), 0);
+    }
     case FieldDescriptor::CPPTYPE_STRING:
-      return absl::HashOf(index >= 0 ? reflection->GetRepeatedString(message, field, index)
-                                    : reflection->GetString(message, field));
+      return XXH64(index >= 0 ? reflection->GetRepeatedString(message, field, index)
+                       : reflection->GetString(message, field).data(), 
+                       index >= 0 ? reflection->GetRepeatedString(message, field, index).size()
+                       : reflection->GetString(message, field).size(), 0);
     case FieldDescriptor::CPPTYPE_MESSAGE:
       if (index >= 0) {
         const Message& sub_message = reflection->GetRepeatedMessage(message, field, index);
