@@ -368,7 +368,8 @@ uint64_t Message::ComputeHashValue() const {
           
           if (unpacked_message->ParseFromString(serialized_value)) {
             // Hash the unpacked message content
-            hash = XXH64(unpacked_message->GetCachedHashValue(), sizeof(unpacked_message->GetCachedHashValue()), hash);
+            uint64_t unpacked_message_hash = unpacked_message->GetCachedHashValue();
+            hash = XXH64(&unpacked_message_hash, sizeof(unpacked_message_hash), hash);
           } else {
             // If parsing fails, hash the raw serialized value
             hash = XXH64(serialized_value.data(), serialized_value.size(), hash);
@@ -404,8 +405,10 @@ uint64_t Message::ComputeHashValue() const {
   
   for (const FieldDescriptor* field : fields) {
     // Hash field number and type
-    hash = XXH64(&field->number(), sizeof(field->number()), hash);
-    hash = XXH64(&field->type(), sizeof(field->type()), hash);
+    uint32_t field_number = field->number();
+    uint32_t field_type = field->type();
+    hash = XXH64(&field_number, sizeof(field_number), hash);
+    hash = XXH64(&field_type, sizeof(field_type), hash);
     
     if (field->is_repeated()) {
       // Handle repeated fields
@@ -434,19 +437,24 @@ uint64_t Message::ComputeHashValue() const {
               key_hash = XXH64(key.GetStringValue().data(), key.GetStringValue().size(), 0);
               break;
             case FieldDescriptor::CPPTYPE_INT64:
-              key_hash = XXH64(&key.GetInt64Value(), sizeof(key.GetInt64Value()), 0);
+              int64_t int64_value = key.GetInt64Value();
+              key_hash = XXH64(&int64_value, sizeof(int64_value), 0);
               break;
             case FieldDescriptor::CPPTYPE_INT32:
-              key_hash = XXH64(&key.GetInt32Value(), sizeof(key.GetInt32Value()), 0);
+              int32_t int32_value = key.GetInt32Value();
+              key_hash = XXH64(&int32_value, sizeof(int32_value), 0);
               break;
             case FieldDescriptor::CPPTYPE_UINT64:
-              key_hash = XXH64(&key.GetUInt64Value(), sizeof(key.GetUInt64Value()), 0);
+              uint64_t uint64_value = key.GetUInt64Value();
+              key_hash = XXH64(&uint64_value, sizeof(uint64_value), 0);
               break;
             case FieldDescriptor::CPPTYPE_UINT32:
-              key_hash = XXH64(&key.GetUInt32Value(), sizeof(key.GetUInt32Value()), 0);
+              uint32_t uint32_value = key.GetUInt32Value();
+              key_hash = XXH64(&uint32_value, sizeof(uint32_value), 0);
               break;
             case FieldDescriptor::CPPTYPE_BOOL:
-              key_hash = XXH64(&key.GetBoolValue(), sizeof(key.GetBoolValue()), 0);
+              bool bool_value = key.GetBoolValue();
+              key_hash = XXH64(&bool_value, sizeof(bool_value), 0);
               break;
             default:
               // For unsupported key types, use a default hash
@@ -491,12 +499,14 @@ uint64_t Message::ComputeHashValue() const {
       } else {
         // Handle regular repeated fields (non-map)
         for (int i = 0; i < size; ++i) {
-          hash = XXH64(internal::HashFieldValue(reflection, *this, field, i), sizeof(internal::HashFieldValue(reflection, *this, field, i)), hash);
+          uint64_t field_value = internal::HashFieldValue(reflection, *this, field, i);
+          hash = XXH64(&field_value, sizeof(field_value), hash);
         }
       }
     } else {
       // Handle singular fields
-      hash = XXH64(internal::HashFieldValue(reflection, *this, field), sizeof(internal::HashFieldValue(reflection, *this, field)), hash);
+      uint64_t field_value = internal::HashFieldValue(reflection, *this, field);
+      hash = XXH64(&field_value, sizeof(field_value), hash);
     }
   }
   
@@ -504,8 +514,10 @@ uint64_t Message::ComputeHashValue() const {
   if (_internal_metadata_.have_unknown_fields()) {
     const UnknownFieldSet& unknown_fields = reflection->GetUnknownFields(*this);
     // Use field count and space used for unknown fields hash
-    hash = XXH64(&unknown_fields.field_count(), sizeof(unknown_fields.field_count()), hash);
-    hash = XXH64(&unknown_fields.SpaceUsedLong(), sizeof(unknown_fields.SpaceUsedLong()), hash);
+    uint32_t field_count = unknown_fields.field_count();
+    uint64_t space_used = unknown_fields.SpaceUsedLong();
+    hash = XXH64(&field_count, sizeof(field_count), hash);
+    hash = XXH64(&space_used, sizeof(space_used), hash);
   }
   
   return hash;
