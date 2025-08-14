@@ -475,8 +475,7 @@ uint64_t Message::ComputeHashValue() const {
               break;
             }
             default:{
-              std::string serialized_key;
-              key.SerializeToString(&serialized_key);
+              std::string serialized_key = key.GetStringValue();
               key_hash = XXH64(serialized_key.data(), serialized_key.size(), 0);
               break;
             }
