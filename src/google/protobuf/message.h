@@ -371,6 +371,9 @@ class PROTOBUF_EXPORT Message : public MessageLite {
   
   // Get cached hash value if available, otherwise compute and cache it
   uint64_t GetCachedHashValue() const;
+
+  // Set cached hash value
+  void SetCachedHashValue(uint64_t hash_value) const;
   
   // Clear the cached hash value (called when message is modified)
   void ClearCachedHashValue() const;
@@ -378,9 +381,6 @@ class PROTOBUF_EXPORT Message : public MessageLite {
   // Check if hash value is cached
   bool HasCachedHashValue() const;
   
-  // Smart hash cache management for copy operations
-  void SmartCopyHashCache(const Message& from);
-
  private:
   // This is called only by the default implementation of ByteSize(), to
   // update the cached size.  If you override ByteSize(), you do not need

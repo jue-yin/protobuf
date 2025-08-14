@@ -248,9 +248,6 @@ void Message::CopyFrom(const Message& from) {
     };
   }
   copy_to_from(*this, from);
-  
-  // Use smart hash cache management for copy operations
-  SmartCopyHashCache(from);
 }
 
 void Message::CopyWithSourceCheck(Message& to, const Message& from) {
@@ -576,17 +573,10 @@ void Message::ClearCachedHashValue() const {
 bool Message::HasCachedHashValue() const {
   return hash_cached_;
 }
-  
-// Smart hash cache management for copy operations
-void Message::SmartCopyHashCache(const Message& from) {
-  if (from.HasCachedHashValue()) {
-    // Copy the cached hash value to avoid recomputation
-    cached_hash_value_ = from.GetCachedHashValue();
-    hash_cached_ = true;
-  } else {
-    // Clear hash cache if source doesn't have cached value
-    ClearCachedHashValue();
-  }
+
+void Message::SetCachedHashValue(uint64_t hash_value) const {
+  cached_hash_value_ = hash_value;
+  hash_cached_ = true;
 }
   
 namespace internal {
