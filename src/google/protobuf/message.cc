@@ -166,18 +166,19 @@ uint64_t HashFieldValue(const Reflection* reflection, const Message& message,
     }
     case FieldDescriptor::CPPTYPE_BOOL:{
       bool val = index >= 0 ? reflection->GetRepeatedBool(message, field, index)
-      return index >= 0 ? reflection->GetRepeatedBool(message, field, index)
                        : reflection->GetBool(message, field);
+      return XXH64(&val, sizeof(val), 0);
+    }
     case FieldDescriptor::CPPTYPE_ENUM:{
       int32_t val = index >= 0 ? reflection->GetRepeatedEnumValue(message, field, index)
                        : reflection->GetEnumValue(message, field);
       return XXH64(&val, sizeof(val), 0);
     }
-    case FieldDescriptor::CPPTYPE_STRING:
-      return XXH64(index >= 0 ? reflection->GetRepeatedString(message, field, index)
-                       : reflection->GetString(message, field).data(), 
-                       index >= 0 ? reflection->GetRepeatedString(message, field, index).size()
-                       : reflection->GetString(message, field).size(), 0);
+    case FieldDescriptor::CPPTYPE_STRING:{
+      std::string val = index >= 0 ? reflection->GetRepeatedString(message, field, index)
+                       : reflection->GetString(message, field);
+      return XXH64(val.data(), val.size(), 0);
+    }
     case FieldDescriptor::CPPTYPE_MESSAGE:
       if (index >= 0) {
         const Message& sub_message = reflection->GetRepeatedMessage(message, field, index);
