@@ -124,7 +124,9 @@ uint64_t HashMapValue(const MapValueRef& value, FieldDescriptor::CppType cpp_typ
       return XXH64(value.GetStringValue().data(), value.GetStringValue().size(), 0);
     }
     default:
-      return 0;
+      std::string serialized_message;
+      value.GetMessageValue().SerializeToString(&serialized_message);
+      return XXH64(serialized_message.data(), serialized_message.size(), 0);
   }
 }
 
@@ -168,8 +170,17 @@ uint64_t HashFieldValue(const Reflection* reflection, const Message& message,
         return sub_message.GetCachedHashValue();
       }
       return 0;
-    default:
-      return 0;
+    default:{
+      if(index >= 0){
+        std::string serialized_message;
+        reflection->GetRepeatedMessage(message, field, index).SerializeToString(&serialized_message);
+        return XXH64(serialized_message.data(), serialized_message.size(), 0);
+      } else if (reflection->HasField(message, field)){
+        std::string serialized_message;
+        reflection->GetMessage(message, field).SerializeToString(&serialized_message);
+        return XXH64(serialized_message.data(), serialized_message.size(), 0);
+      }
+    }
   }
 }
 
@@ -464,8 +475,9 @@ uint64_t Message::ComputeHashValue() const {
               break;
             }
             default:{
-              // For unsupported key types, use a default hash
-              key_hash = 0;
+              std::string serialized_key;
+              key.SerializeToString(&serialized_key);
+              key_hash = XXH64(serialized_key.data(), serialized_key.size(), 0);
               break;
             }
           }
