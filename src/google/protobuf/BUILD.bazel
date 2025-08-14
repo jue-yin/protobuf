@@ -504,6 +504,7 @@ cc_library(
         "@com_google_absl//absl/synchronization",
         "@com_google_absl//absl/time",
         "@utf8_range//:utf8_validity",
+        "@com_github_cyan4973_xxhash//:xxhash",
     ],
 )
 

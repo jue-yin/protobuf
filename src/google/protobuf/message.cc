@@ -60,7 +60,8 @@
 #include "google/protobuf/unknown_field_set.h"
 #include "google/protobuf/wire_format.h"
 #include "google/protobuf/wire_format_lite.h"
-
+#include "google/protobuf/dynamic_message.h"
+#include "xxhash.h"
 
 // Must be included last.
 #include "google/protobuf/port_def.inc"
@@ -73,6 +74,104 @@ namespace internal {
 // to reflection. Currently uses GeneratedMessageReflection and thus is
 // defined in generated_message_reflection.cc
 void RegisterFileLevelMetadata(const DescriptorTable* descriptor_table);
+
+// Helper function to extract type name from Any type_url
+std::string ExtractTypeNameFromUrl(const std::string& type_url) {
+  size_t last_slash = type_url.find_last_of('/');
+  if (last_slash != std::string::npos && last_slash + 1 < type_url.length()) {
+    return type_url.substr(last_slash + 1);
+  }
+  return type_url; // Fallback to full URL if parsing fails
+}
+
+// Helper function to hash MapValueRef based on type
+uint64_t HashMapValue(const MapValueRef& value, FieldDescriptor::CppType cpp_type) {
+  switch (cpp_type) {
+    case FieldDescriptor::CPPTYPE_INT32: {
+      int32_t val = value.GetInt32Value();
+      return XXH64(&val, sizeof(val), 0);
+    }
+    case FieldDescriptor::CPPTYPE_INT64: {
+      int64_t val = value.GetInt64Value();
+      return XXH64(&val, sizeof(val), 0);
+    }
+    case FieldDescriptor::CPPTYPE_UINT32: {
+      uint32_t val = value.GetUInt32Value();
+      return XXH64(&val, sizeof(val), 0);
+    }
+    case FieldDescriptor::CPPTYPE_UINT64: {
+      uint64_t val = value.GetUInt64Value();
+      return XXH64(&val, sizeof(val), 0);
+    }
+    case FieldDescriptor::CPPTYPE_DOUBLE:
+      {
+        double val = value.GetDoubleValue();
+        return XXH64(&val, sizeof(val), 0);
+      }
+    case FieldDescriptor::CPPTYPE_FLOAT: {
+        float val = value.GetFloatValue();
+        return XXH64(&val, sizeof(val), 0);
+      }
+    case FieldDescriptor::CPPTYPE_BOOL: {
+        bool val = value.GetBoolValue();
+      return XXH64(&val, sizeof(val), 0);
+    }
+    case FieldDescriptor::CPPTYPE_ENUM: {
+      int32_t enum_val = value.GetEnumValue();
+      return XXH64(&enum_val, sizeof(enum_val), 0);
+    }
+    case FieldDescriptor::CPPTYPE_STRING: {
+      return XXH64(value.GetStringValue().data(), value.GetStringValue().size(), 0);
+    }
+    default:
+      return 0;
+  }
+}
+
+// Helper function to hash a single field value
+uint64_t HashFieldValue(const Reflection* reflection, const Message& message, 
+                       const FieldDescriptor* field, int index = -1) {
+  switch (field->cpp_type()) {
+    case FieldDescriptor::CPPTYPE_INT32:
+      return index >= 0 ? reflection->GetRepeatedInt32(message, field, index)
+                       : reflection->GetInt32(message, field);
+    case FieldDescriptor::CPPTYPE_INT64:
+      return index >= 0 ? reflection->GetRepeatedInt64(message, field, index)
+                       : reflection->GetInt64(message, field);
+    case FieldDescriptor::CPPTYPE_UINT32:
+      return index >= 0 ? reflection->GetRepeatedUInt32(message, field, index)
+                       : reflection->GetUInt64(message, field);
+    case FieldDescriptor::CPPTYPE_UINT64:
+      return index >= 0 ? reflection->GetRepeatedUInt64(message, field, index)
+                       : reflection->GetUInt64(message, field);
+    case FieldDescriptor::CPPTYPE_DOUBLE:
+      return absl::HashOf(index >= 0 ? reflection->GetRepeatedDouble(message, field, index)
+                                    : reflection->GetDouble(message, field));
+    case FieldDescriptor::CPPTYPE_FLOAT:
+      return absl::HashOf(index >= 0 ? reflection->GetRepeatedFloat(message, field, index)
+                                    : reflection->GetFloat(message, field));
+    case FieldDescriptor::CPPTYPE_BOOL:
+      return index >= 0 ? reflection->GetRepeatedBool(message, field, index)
+                       : reflection->GetBool(message, field);
+    case FieldDescriptor::CPPTYPE_ENUM:
+      return index >= 0 ? reflection->GetRepeatedEnumValue(message, field, index)
+                       : reflection->GetEnumValue(message, field);
+    case FieldDescriptor::CPPTYPE_STRING:
+      return absl::HashOf(index >= 0 ? reflection->GetRepeatedString(message, field, index)
+                                    : reflection->GetString(message, field));
+    case FieldDescriptor::CPPTYPE_MESSAGE:
+      if (index >= 0) {
+        const Message& sub_message = reflection->GetRepeatedMessage(message, field, index);
+        return sub_message.GetCachedHashValue();
+      } else if (reflection->HasField(message, field)) {
+        const Message& sub_message = reflection->GetMessage(message, field);
+        return sub_message.GetCachedHashValue();
+      }
+      return 0;
+    default:
+      return 0;
+  }
+}
 
 }  // namespace internal
 
@@ -91,6 +190,8 @@ void Message::MergeFrom(const Message& from) {
     };
   }
   merge_to_from(*this, from);
+  
+  ClearCachedHashValue();
 }
 
 void Message::CheckTypeAndMergeFrom(const MessageLite& other) {
@@ -118,6 +219,9 @@ void Message::CopyFrom(const Message& from) {
     };
   }
   copy_to_from(*this, from);
+  
+  // Use smart hash cache management for copy operations
+  SmartCopyHashCache(from);
 }
 
 void Message::CopyWithSourceCheck(Message& to, const Message& from) {
@@ -215,6 +319,227 @@ uint64_t Message::GetInvariantPerBuild(uint64_t salt) {
   return salt;
 }
 
+// Hash computation methods implementation
+uint64_t Message::ComputeHashValue() const {
+  // Clear cached hash when computing new value
+  ClearCachedHashValue();
+  
+  const Reflection* reflection = GetReflection();
+  const Descriptor* descriptor = GetDescriptor();
+  
+  // Use a stable hash seed that's consistent across runs
+  // This ensures deterministic hashing regardless of memory layout
+  uint64_t hash = 0x9e3779b97f4a7c15; // xxhash seed
+  
+  // Hash the descriptor type
+  hash = XXH64(descriptor->full_name().data(), descriptor->full_name().size(), hash);
+  
+  // Special handling for google.protobuf.Any type
+  if (descriptor->full_name() == "google.protobuf.Any") {
+    // For Any types, we need to hash the unpacked content to ensure consistency
+    // This mimics TextFormat's approach of expanding Any messages
+    const Reflection* reflection = GetReflection();
+    const FieldDescriptor* type_url_field = descriptor->FindFieldByNumber(1);
+    const FieldDescriptor* value_field = descriptor->FindFieldByNumber(2);
+    
+    if (type_url_field && value_field && 
+        reflection->HasField(*this, type_url_field) && 
+        reflection->HasField(*this, value_field)) {
+      
+      std::string type_url = reflection->GetString(*this, type_url_field);
+      std::string serialized_value = reflection->GetString(*this, value_field);
+      
+      // Hash the type URL
+      hash = XXH64(type_url.data(), type_url.size(), hash);
+      
+      // Try to parse and hash the unpacked message for consistency
+      // This ensures that Any messages with same content produce same hash
+      // regardless of serialization order in the value field
+      try {
+        // Create a temporary message from the serialized value
+        DynamicMessageFactory factory;
+        const Descriptor* value_descriptor = 
+            factory.GetPrototype(descriptor)->GetDescriptor()->file()->pool()
+                    ->FindMessageTypeByName(internal::ExtractTypeNameFromUrl(type_url));
+        
+        if (value_descriptor) {
+          std::unique_ptr<Message> unpacked_message(
+              factory.GetPrototype(value_descriptor)->New());
+          
+          if (unpacked_message->ParseFromString(serialized_value)) {
+            // Hash the unpacked message content
+            hash = XXH64(unpacked_message->GetCachedHashValue(), sizeof(unpacked_message->GetCachedHashValue()), hash);
+          } else {
+            // If parsing fails, hash the raw serialized value
+            hash = XXH64(serialized_value.data(), serialized_value.size(), hash);
+          }
+        } else {
+          // If type not found, hash the raw serialized value
+          hash = XXH64(serialized_value.data(), serialized_value.size(), hash);
+        }
+      } catch (...) {
+        // If any error occurs, fall back to hashing the raw value
+        hash = XXH64(serialized_value.data(), serialized_value.size(), hash);
+      }
+      
+      // Skip normal field processing for Any types since we've handled them specially
+      return hash;
+    }
+  }
+  
+  // Iterate through all fields and hash their values recursively
+  std::vector<const FieldDescriptor*> fields;
+  reflection->ListFields(*this, &fields);
+  
+  // Sort fields by field number to ensure consistent order
+  // Use stable_sort for deterministic ordering across runs
+  std::stable_sort(fields.begin(), fields.end(), 
+                   [](const FieldDescriptor* a, const FieldDescriptor* b) {
+                     if (a->number() != b->number()) {
+                       return a->number() < b->number();  // Primary: field number
+                     }
+                     // Secondary: field name for stability when field numbers are equal
+                     return a->name() < b->name();
+                   });
+  
+  for (const FieldDescriptor* field : fields) {
+    // Hash field number and type
+    hash = XXH64(&field->number(), sizeof(field->number()), hash);
+    hash = XXH64(&field->type(), sizeof(field->type()), hash);
+    
+    if (field->is_repeated()) {
+      // Handle repeated fields
+      int size = reflection->FieldSize(*this, field);
+      hash = XXH64(&size, sizeof(size), hash);
+      
+      if (field->is_map()) {
+        // Special handling for map fields using MapIterator for better performance
+        // This approach is inspired by TextFormat's implementation
+        std::vector<std::pair<uint64_t, uint64_t>> map_entries;
+        
+        // Use MapIterator instead of repeated field for better performance
+        for (MapIterator iter = reflection->MapBegin(const_cast<Message*>(this), field);
+             iter != reflection->MapEnd(const_cast<Message*>(this), field);
+             ++iter) {
+          
+          const MapKey& key = iter.GetKey();
+          const MapValueRef& value = iter.GetValueRef();
+          
+          uint64_t key_hash = 0;
+          uint64_t value_hash = 0;
+          
+          // Hash key directly based on its type (no string conversion needed)
+          switch (key.type()) {
+            case FieldDescriptor::CPPTYPE_STRING:
+              key_hash = XXH64(key.GetStringValue().data(), key.GetStringValue().size(), 0);
+              break;
+            case FieldDescriptor::CPPTYPE_INT64:
+              key_hash = XXH64(&key.GetInt64Value(), sizeof(key.GetInt64Value()), 0);
+              break;
+            case FieldDescriptor::CPPTYPE_INT32:
+              key_hash = XXH64(&key.GetInt32Value(), sizeof(key.GetInt32Value()), 0);
+              break;
+            case FieldDescriptor::CPPTYPE_UINT64:
+              key_hash = XXH64(&key.GetUInt64Value(), sizeof(key.GetUInt64Value()), 0);
+              break;
+            case FieldDescriptor::CPPTYPE_UINT32:
+              key_hash = XXH64(&key.GetUInt32Value(), sizeof(key.GetUInt32Value()), 0);
+              break;
+            case FieldDescriptor::CPPTYPE_BOOL:
+              key_hash = XXH64(&key.GetBoolValue(), sizeof(key.GetBoolValue()), 0);
+              break;
+            default:
+              // For unsupported key types, use a default hash
+              key_hash = 0;
+              break;
+          }
+          
+          // Hash value using a simplified approach for MapValueRef
+          const Descriptor* map_entry_desc = field->message_type();
+          const FieldDescriptor* value_field = map_entry_desc->field(1); // value field
+          
+          // Simplified value hashing for MapValueRef
+          switch (value_field->cpp_type()) {
+            case FieldDescriptor::CPPTYPE_MESSAGE:
+              value_hash = value.GetMessageValue().GetCachedHashValue();
+              break;
+            default:
+              // For primitive types, use direct getters
+              value_hash = internal::HashMapValue(value, value_field->cpp_type());
+              break;
+          }
+          
+          map_entries.emplace_back(key_hash, value_hash);
+        }
+        
+        // Sort map entries by key hash for consistent ordering
+        // Use stable_sort and add secondary sorting for hash collisions
+        std::stable_sort(map_entries.begin(), map_entries.end(),
+                        [](const auto& a, const auto& b) {
+                          if (a.first != b.first) {
+                            return a.first < b.first;  // Primary: key hash
+                          }
+                          // Secondary: value hash for stability when key hashes are equal
+                          return a.second < b.second;
+                        });
+        
+        // Hash sorted map entries
+        for (const auto& entry : map_entries) {
+          hash = XXH64(&entry.first, sizeof(entry.first), hash);
+          hash = XXH64(&entry.second, sizeof(entry.second), hash);
+        }
+      } else {
+        // Handle regular repeated fields (non-map)
+        for (int i = 0; i < size; ++i) {
+          hash = XXH64(internal::HashFieldValue(reflection, *this, field, i), sizeof(internal::HashFieldValue(reflection, *this, field, i)), hash);
+        }
+      }
+    } else {
+      // Handle singular fields
+      hash = XXH64(internal::HashFieldValue(reflection, *this, field), sizeof(internal::HashFieldValue(reflection, *this, field)), hash);
+    }
+  }
+  
+  // Hash unknown fields if present
+  if (_internal_metadata_.have_unknown_fields()) {
+    const UnknownFieldSet& unknown_fields = reflection->GetUnknownFields(*this);
+    // Use field count and space used for unknown fields hash
+    hash = XXH64(&unknown_fields.field_count(), sizeof(unknown_fields.field_count()), hash);
+    hash = XXH64(&unknown_fields.SpaceUsedLong(), sizeof(unknown_fields.SpaceUsedLong()), hash);
+  }
+  
+  return hash;
+}
+
+uint64_t Message::GetCachedHashValue() const {
+  if (!hash_cached_) {
+    cached_hash_value_ = ComputeHashValue();
+    hash_cached_ = true;
+  }
+  return cached_hash_value_;
+}
+
+void Message::ClearCachedHashValue() const {
+  hash_cached_ = false;
+  cached_hash_value_ = 0;
+}
+
+bool Message::HasCachedHashValue() const {
+  return hash_cached_;
+}
+  
+// Smart hash cache management for copy operations
+void Message::SmartCopyHashCache(const Message& from) {
+  if (from.HasCachedHashValue()) {
+    // Copy the cached hash value to avoid recomputation
+    cached_hash_value_ = from.GetCachedHashValue();
+    hash_cached_ = true;
+  } else {
+    // Clear hash cache if source doesn't have cached value
+    ClearCachedHashValue();
+  }
+}
+  
 namespace internal {
 void* CreateSplitMessageGeneric(Arena* arena, const void* default_split,
                                 size_t size, const void* message,

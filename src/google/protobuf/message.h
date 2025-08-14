@@ -362,6 +362,25 @@ class PROTOBUF_EXPORT Message : public MessageLite {
   uint8_t* _InternalSerialize(uint8_t* target,
                               io::EpsCopyOutputStream* stream) const override;
 
+  // Hash computation methods ----------------------------------------
+  // Optimized hash computation with caching support
+  
+  // Compute hash value for this message using recursive hashing
+  // This avoids serialization and provides better performance
+  uint64_t ComputeHashValue() const;
+  
+  // Get cached hash value if available, otherwise compute and cache it
+  uint64_t GetCachedHashValue() const;
+  
+  // Clear the cached hash value (called when message is modified)
+  void ClearCachedHashValue() const;
+  
+  // Check if hash value is cached
+  bool HasCachedHashValue() const;
+  
+  // Smart hash cache management for copy operations
+  void SmartCopyHashCache(const Message& from);
+
  private:
   // This is called only by the default implementation of ByteSize(), to
   // update the cached size.  If you override ByteSize(), you do not need
@@ -418,6 +437,9 @@ class PROTOBUF_EXPORT Message : public MessageLite {
   size_t MaybeComputeUnknownFieldsSize(size_t total_size,
                                        internal::CachedSize* cached_size) const;
 
+  // Hash caching support
+  mutable uint64_t cached_hash_value_ = 0;
+  mutable bool hash_cached_ = false;
 
  protected:
   static uint64_t GetInvariantPerBuild(uint64_t salt);
