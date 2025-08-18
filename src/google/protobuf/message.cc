@@ -155,58 +155,6 @@ uint64_t HashFieldValue(const Reflection* reflection, const Message& message,
     }
   }
 }
-
-// Helper function to hash a value from RepeatedFieldAccessor
-uint64_t HashAccessorValue(const internal::RepeatedFieldAccessor::Value* value, 
-                          FieldDescriptor::CppType cpp_type) {
-  switch (cpp_type) {
-    case FieldDescriptor::CPPTYPE_MESSAGE: {
-      const Message* sub_message = static_cast<const Message*>(value);
-      return sub_message->GetCachedHashValue();
-    }
-    case FieldDescriptor::CPPTYPE_STRING: {
-      const std::string* string_value = static_cast<const std::string*>(value);
-      return XXH64(string_value->data(), string_value->size(), 0);
-    }
-    case FieldDescriptor::CPPTYPE_INT64: {
-      const int64_t* int64_value = static_cast<const int64_t*>(value);
-      return XXH64(int64_value, sizeof(*int64_value), 0);
-    }
-    case FieldDescriptor::CPPTYPE_INT32: {
-      const int32_t* int32_value = static_cast<const int32_t*>(value);
-      return XXH64(int32_value, sizeof(*int32_value), 0);
-    }
-    case FieldDescriptor::CPPTYPE_UINT64: {
-      const uint64_t* uint64_value = static_cast<const uint64_t*>(value);
-      return XXH64(uint64_value, sizeof(*uint64_value), 0);
-    }
-    case FieldDescriptor::CPPTYPE_UINT32: {
-      const uint32_t* uint32_value = static_cast<const uint32_t*>(value);
-      return XXH64(uint32_value, sizeof(*uint32_value), 0);
-    }
-    case FieldDescriptor::CPPTYPE_DOUBLE: {
-      const double* double_value = static_cast<const double*>(value);
-      return XXH64(double_value, sizeof(*double_value), 0);
-    }
-    case FieldDescriptor::CPPTYPE_FLOAT: {
-      const float* float_value = static_cast<const float*>(value);
-      return XXH64(float_value, sizeof(*float_value), 0);
-    }
-    case FieldDescriptor::CPPTYPE_BOOL: {
-      const bool* bool_value = static_cast<const bool*>(value);
-      return XXH64(bool_value, sizeof(*bool_value), 0);
-    }
-    case FieldDescriptor::CPPTYPE_ENUM: {
-      const int32_t* enum_value = static_cast<const int32_t*>(value);
-      return XXH64(enum_value, sizeof(*enum_value), 0);
-    }
-    default:
-      std::string serialized_message;
-      static_cast<const Message*>(value)->SerializeToString(&serialized_message);
-      return XXH64(serialized_message.data(), serialized_message.size(), 0);
-  }
-}
-
 }  // namespace internal
 
 using internal::DownCast;
@@ -462,9 +410,10 @@ uint64_t Message::ComputeHashValue() const {
         
         // Iterate through the repeated field using the accessor
         for (int i = 0; i < size; ++i) {
-          internal::RepeatedFieldAccessor::Value scratch_space;
+          // For map fields, we need to create scratch space for Message type
+          Message scratch_space;
           const internal::RepeatedFieldAccessor::Value* entry_value = 
-              accessor->Get(repeated_field_data, i, &scratch_space);
+              accessor->Get(repeated_field_data, i, static_cast<internal::RepeatedFieldAccessor::Value*>(&scratch_space));
           
           // Cast to Message to access key and value fields
           const Message* map_entry = static_cast<const Message*>(entry_value);
@@ -495,12 +444,8 @@ uint64_t Message::ComputeHashValue() const {
       } else {
         // Handle regular repeated fields (non-map) using RepeatedFieldAccessor
         for (int i = 0; i < size; ++i) {
-          internal::RepeatedFieldAccessor::Value scratch_space;
-          const internal::RepeatedFieldAccessor::Value* field_value = 
-              accessor->Get(repeated_field_data, i, &scratch_space);
-          
-          // Use the simplified HashAccessorValue helper
-          uint64_t hash_value = internal::HashAccessorValue(field_value, field->cpp_type());
+          // Use a simplified approach: directly use HashFieldValue with index
+          uint64_t hash_value = internal::HashFieldValue(reflection, *this, field, i);
           hash = XXH64(&hash_value, sizeof(hash_value), hash);
         }
       }
