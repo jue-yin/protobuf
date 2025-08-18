@@ -84,6 +84,12 @@ std::string ExtractTypeNameFromUrl(const std::string& type_url) {
   return type_url; // Fallback to full URL if parsing fails
 }
 
+// Helper function to check if map value is message type
+bool IsMapValueMessageTyped(const FieldDescriptor* map_field) {
+  return map_field->message_type()->field(1)->cpp_type() ==
+         FieldDescriptor::CPPTYPE_MESSAGE;
+}
+
 // Helper function to hash a single field value
 uint64_t HashFieldValue(const Reflection* reflection, const Message& message, 
                        const FieldDescriptor* field, int index = -1) {
@@ -399,37 +405,132 @@ uint64_t Message::ComputeHashValue() const {
       hash = XXH64(&size, sizeof(size), hash);
       
       if (field->is_map()) {
-        // For map fields, use RepeatedFieldAccessor to access the underlying repeated field
-        // Note: Map order is NOT guaranteed by RepeatedFieldAccessor, so we must sort for consistent hashing
-        std::vector<std::pair<uint64_t, uint64_t>> map_entries;
+        // For map fields, use MapField to access the underlying map data
+        // This provides better performance and guarantees consistent ordering
+        const internal::MapFieldBase* map_field = reflection->GetMapData(*this, field);
         
         // Get key and value field descriptors
         const Descriptor* map_entry_desc = field->message_type();
         const FieldDescriptor* key_field = map_entry_desc->field(0);   // key field
         const FieldDescriptor* value_field = map_entry_desc->field(1); // value field
         
-        // Iterate through the repeated field using the accessor
-        for (int i = 0; i < size; ++i) {
-          // For map fields, we need to create scratch space for Message type
-          // Use unique_ptr for automatic memory management
-          const Message* default_instance = reflection->GetDefaultMessageInstance(field);
-          std::unique_ptr<Message> scratch_space(default_instance->New(nullptr));
-          const internal::RepeatedFieldAccessor::Value* entry_value = 
-              accessor->Get(repeated_field_data, i, static_cast<internal::RepeatedFieldAccessor::Value*>(scratch_space.get()));
+        // Check if map value is message type
+        bool is_value_message = IsMapValueMessageTyped(field);
+        
+        std::vector<std::pair<uint64_t, uint64_t>> map_entries;
+        
+        // Use MapIterator to iterate through the map
+        for (MapIterator iter = reflection->MapBegin(const_cast<Message*>(this), field);
+             iter != reflection->MapEnd(const_cast<Message*>(this), field);
+             ++iter) {
           
-          // Cast to Message to access key and value fields
-          const Message* map_entry = static_cast<const Message*>(entry_value);
-          const Reflection* entry_reflection = map_entry->GetReflection();
+          const MapKey& key = iter.GetKey();
+          const MapValueRef& value = iter.GetValueRef();
           
-          // Hash key and value using the existing HashFieldValue helper
-          uint64_t key_hash = internal::HashFieldValue(entry_reflection, *map_entry, key_field);
-          uint64_t value_hash = internal::HashFieldValue(entry_reflection, *map_entry, value_field);
+          uint64_t key_hash = 0;
+          uint64_t value_hash = 0;
+          
+          // Hash key based on its type
+          switch (key_field->cpp_type()) {
+            case FieldDescriptor::CPPTYPE_STRING: {
+              std::string key_str = key.GetStringValue();
+              key_hash = XXH64(key_str.data(), key_str.size(), 0);
+              break;
+            }
+            case FieldDescriptor::CPPTYPE_INT64: {
+              int64_t key_int = key.GetInt64Value();
+              key_hash = XXH64(&key_int, sizeof(key_int), 0);
+              break;
+            }
+            case FieldDescriptor::CPPTYPE_INT32: {
+              int32_t key_int = key.GetInt32Value();
+              key_hash = XXH64(&key_int, sizeof(key_int), 0);
+              break;
+            }
+            case FieldDescriptor::CPPTYPE_UINT64: {
+              uint64_t key_int = key.GetUInt64Value();
+              key_hash = XXH64(&key_int, sizeof(key_int), 0);
+              break;
+            }
+            case FieldDescriptor::CPPTYPE_UINT32: {
+              uint32_t key_int = key.GetUInt32Value();
+              key_hash = XXH64(&key_int, sizeof(key_int), 0);
+              break;
+            }
+            case FieldDescriptor::CPPTYPE_BOOL: {
+              bool key_bool = key.GetBoolValue();
+              key_hash = XXH64(&key_bool, sizeof(key_bool), 0);
+              break;
+            }
+            default:
+              // Should not reach here for valid map key types
+              break;
+          }
+          
+          // Hash value based on its type
+          if (is_value_message) {
+            // For message values, use GetCachedHashValue
+            const Message& value_msg = value.GetMessageValue();
+            value_hash = value_msg.GetCachedHashValue();
+          } else {
+            // For primitive values, hash directly
+            switch (value_field->cpp_type()) {
+              case FieldDescriptor::CPPTYPE_STRING: {
+                std::string value_str = value.GetStringValue();
+                value_hash = XXH64(value_str.data(), value_str.size(), 0);
+                break;
+              }
+              case FieldDescriptor::CPPTYPE_INT64: {
+                int64_t value_int = value.GetInt64Value();
+                value_hash = XXH64(&value_int, sizeof(value_int), 0);
+                break;
+              }
+              case FieldDescriptor::CPPTYPE_INT32: {
+                int32_t value_int = value.GetInt32Value();
+                value_hash = XXH64(&value_int, sizeof(value_int), 0);
+                break;
+              }
+              case FieldDescriptor::CPPTYPE_UINT64: {
+                uint64_t value_int = value.GetUInt64Value();
+                value_hash = XXH64(&value_int, sizeof(value_int), 0);
+                break;
+              }
+              case FieldDescriptor::CPPTYPE_UINT32: {
+                uint32_t value_int = value.GetUInt32Value();
+                value_hash = XXH64(&value_int, sizeof(value_int), 0);
+                break;
+              }
+              case FieldDescriptor::CPPTYPE_DOUBLE: {
+                double value_double = value.GetDoubleValue();
+                value_hash = XXH64(&value_double, sizeof(value_double), 0);
+                break;
+              }
+              case FieldDescriptor::CPPTYPE_FLOAT: {
+                float value_float = value.GetFloatValue();
+                value_hash = XXH64(&value_float, sizeof(value_float), 0);
+                break;
+              }
+              case FieldDescriptor::CPPTYPE_BOOL: {
+                bool value_bool = value.GetBoolValue();
+                value_hash = XXH64(&value_bool, sizeof(value_bool), 0);
+                break;
+              }
+              case FieldDescriptor::CPPTYPE_ENUM: {
+                int32_t value_enum = value.GetEnumValue();
+                value_hash = XXH64(&value_enum, sizeof(value_enum), 0);
+                break;
+              }
+              default:
+                // Should not reach here for valid map value types
+                break;
+            }
+          }
           
           map_entries.emplace_back(key_hash, value_hash);
         }
         
         // Sort map entries by key hash for consistent ordering
-        // This is CRITICAL because RepeatedFieldAccessor does not guarantee map order
+        // MapField provides consistent iteration order, but we still sort for extra safety
         std::stable_sort(map_entries.begin(), map_entries.end(),
                         [](const auto& a, const auto& b) {
                           if (a.first != b.first) {
