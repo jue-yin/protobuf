@@ -411,9 +411,11 @@ uint64_t Message::ComputeHashValue() const {
         // Iterate through the repeated field using the accessor
         for (int i = 0; i < size; ++i) {
           // For map fields, we need to create scratch space for Message type
-          Message scratch_space;
+          // Use unique_ptr for automatic memory management
+          const Message* default_instance = reflection->GetDefaultMessageInstance(field);
+          std::unique_ptr<Message> scratch_space(default_instance->New(nullptr));
           const internal::RepeatedFieldAccessor::Value* entry_value = 
-              accessor->Get(repeated_field_data, i, static_cast<internal::RepeatedFieldAccessor::Value*>(&scratch_space));
+              accessor->Get(repeated_field_data, i, static_cast<internal::RepeatedFieldAccessor::Value*>(scratch_space.get()));
           
           // Cast to Message to access key and value fields
           const Message* map_entry = static_cast<const Message*>(entry_value);
