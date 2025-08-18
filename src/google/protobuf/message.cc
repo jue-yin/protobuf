@@ -216,7 +216,10 @@ std::string Message::GetTypeName() const {
   return GetDescriptor()->full_name();
 }
 
-void Message::Clear() { ReflectionOps::Clear(this); }
+void Message::Clear() { 
+  ReflectionOps::Clear(this); 
+  ClearCachedHashValue();
+}
 
 bool Message::IsInitialized() const {
   return ReflectionOps::IsInitialized(*this);
@@ -300,8 +303,6 @@ uint64_t Message::GetInvariantPerBuild(uint64_t salt) {
 
 // Hash computation methods implementation
 uint64_t Message::ComputeHashValue() const {
-  // Clear cached hash when computing new value
-  ClearCachedHashValue();
   
   const Reflection* reflection = GetReflection();
   const Descriptor* descriptor = GetDescriptor();

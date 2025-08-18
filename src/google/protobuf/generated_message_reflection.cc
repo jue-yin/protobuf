@@ -3009,6 +3009,9 @@ void Reflection::SetField(Message* message, const FieldDescriptor* field,
   }
   *MutableRaw<Type>(message, field) = value;
   real_oneof ? SetOneofCase(message, field) : SetBit(message, field);
+  
+  // Clear cached hash value when field is modified
+  message->OnFieldModified();
 }
 
 template <typename Type>
@@ -3016,6 +3019,10 @@ Type* Reflection::MutableField(Message* message,
                                const FieldDescriptor* field) const {
   schema_.InRealOneof(field) ? SetOneofCase(message, field)
                              : SetBit(message, field);
+  
+  // Clear cached hash value when field is modified
+  message->OnFieldModified();
+  
   return MutableRaw<Type>(message, field);
 }
 
@@ -3038,6 +3045,9 @@ void Reflection::SetRepeatedField(Message* message,
                                   const FieldDescriptor* field, int index,
                                   Type value) const {
   MutableRaw<RepeatedField<Type> >(message, field)->Set(index, value);
+  
+  // Clear cached hash value when repeated field is modified
+  message->OnFieldModified();
 }
 
 template <typename Type>
@@ -3046,6 +3056,10 @@ Type* Reflection::MutableRepeatedField(Message* message,
                                        int index) const {
   RepeatedPtrField<Type>* repeated =
       MutableRaw<RepeatedPtrField<Type> >(message, field);
+  
+  // Clear cached hash value when repeated field is modified
+  message->OnFieldModified();
+  
   return repeated->Mutable(index);
 }
 
@@ -3053,6 +3067,9 @@ template <typename Type>
 void Reflection::AddField(Message* message, const FieldDescriptor* field,
                           const Type& value) const {
   MutableRaw<RepeatedField<Type> >(message, field)->Add(value);
+  
+  // Clear cached hash value when repeated field is modified
+  message->OnFieldModified();
 }
 
 template <typename Type>
@@ -3060,6 +3077,10 @@ Type* Reflection::AddField(Message* message,
                            const FieldDescriptor* field) const {
   RepeatedPtrField<Type>* repeated =
       MutableRaw<RepeatedPtrField<Type> >(message, field);
+  
+  // Clear cached hash value when repeated field is modified
+  message->OnFieldModified();
+  
   return repeated->Add();
 }
 
