@@ -144,14 +144,13 @@ uint64_t HashFieldValue(const Reflection* reflection, const Message& message,
     }
     default:{
       if(index >= 0){
-        std::string serialized_message;
-        reflection->GetRepeatedMessage(message, field, index).SerializeToString(&serialized_message);
-        return XXH64(serialized_message.data(), serialized_message.size(), 0);
+        const Message& sub_message = reflection->GetRepeatedMessage(message, field, index);
+        return sub_message.GetCachedHashValue();
       } else if (reflection->HasField(message, field)){
-        std::string serialized_message;
-        reflection->GetMessage(message, field).SerializeToString(&serialized_message);
-        return XXH64(serialized_message.data(), serialized_message.size(), 0);
+        const Message& sub_message = reflection->GetMessage(message, field);
+        return sub_message.GetCachedHashValue();
       }
+      return 0;
     }
   }
 }
