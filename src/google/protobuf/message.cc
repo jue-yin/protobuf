@@ -45,6 +45,7 @@
 #include "absl/strings/str_join.h"
 #include "absl/strings/string_view.h"
 #include "absl/synchronization/mutex.h"
+#include "google/protobuf/any.pb.h"
 #include "google/protobuf/descriptor.h"
 #include "google/protobuf/descriptor.pb.h"
 #include "google/protobuf/generated_message_reflection.h"
@@ -350,15 +351,11 @@ uint64_t Message::ComputeHashValue() const {
         if (value_descriptor) {
           std::unique_ptr<Message> unpacked_message(
               factory.GetPrototype(value_descriptor)->New());
-          
-          if (unpacked_message->ParseFromString(serialized_value)) {
-            // Hash the unpacked message content
-            uint64_t unpacked_message_hash = unpacked_message->GetCachedHashValue();
-            hash = XXH64(&unpacked_message_hash, sizeof(unpacked_message_hash), hash);
-          } else {
-            // If parsing fails, hash the raw serialized value
-            hash = XXH64(serialized_value.data(), serialized_value.size(), hash);
-          }
+          static_cast<const Any*>(this)->UnpackTo(unpacked_message.get());
+          // Hash the unpacked message content
+          uint64_t unpacked_message_hash = unpacked_message->GetCachedHashValue();
+          hash = XXH64(&unpacked_message_hash, sizeof(unpacked_message_hash), hash);
+         
         } else {
           // If type not found, hash the raw serialized value
           hash = XXH64(serialized_value.data(), serialized_value.size(), hash);
