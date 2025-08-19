@@ -84,6 +84,12 @@ std::string ExtractTypeNameFromUrl(const std::string& type_url) {
   return type_url; // Fallback to full URL if parsing fails
 }
 
+// Helper function to check if map value is message type
+bool IsMapValueMessageTyped(const FieldDescriptor* map_field) {
+  return map_field->message_type()->field(1)->cpp_type() ==
+         FieldDescriptor::CPPTYPE_MESSAGE;
+}
+
 // Helper function to hash a single field value
 uint64_t HashFieldValue(const Reflection* reflection, const Message& message, 
                        const FieldDescriptor* field, int index = -1) {
@@ -409,7 +415,7 @@ uint64_t Message::ComputeHashValue() const {
         
         // Check if map value is message type
         bool is_value_message = internal::IsMapValueMessageTyped(field);
-        
+
         std::vector<std::pair<uint64_t, uint64_t>> map_entries;
         
         // Use MapIterator to iterate through the map
