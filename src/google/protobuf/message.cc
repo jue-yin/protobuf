@@ -62,7 +62,6 @@
 #include "google/protobuf/wire_format_lite.h"
 #include "google/protobuf/dynamic_message.h"
 #include "xxhash.h"
-#include "google/protobuf/io/coded_stream.h"
 
 // Must be included last.
 #include "google/protobuf/port_def.inc"
@@ -83,12 +82,6 @@ std::string ExtractTypeNameFromUrl(const std::string& type_url) {
     return type_url.substr(last_slash + 1);
   }
   return type_url; // Fallback to full URL if parsing fails
-}
-
-// Helper function to check if map value is message type
-bool IsMapValueMessageTyped(const FieldDescriptor* map_field) {
-  return map_field->message_type()->field(1)->cpp_type() ==
-         FieldDescriptor::CPPTYPE_MESSAGE;
 }
 
 // Helper function to hash a single field value
@@ -322,13 +315,55 @@ uint64_t Message::ComputeHashValue() const {
   
   // Special handling for google.protobuf.Any type
   if (descriptor->full_name() == "google.protobuf.Any") {
-    std::string serialized_value;
-    io::StringOutputStream output(&serialized_value);
-    io::CodedOutputStream out(&output);
-    out.SetSerializationDeterministic(true);
-    SerializePartialToCodedStream(&out);
-    hash = XXH64(serialized_value.data(), serialized_value.size(), hash);
-    return hash;
+    // For Any types, we need to hash the unpacked content to ensure consistency
+    // This mimics TextFormat's approach of expanding Any messages
+    const Reflection* reflection = GetReflection();
+    const FieldDescriptor* type_url_field = descriptor->FindFieldByNumber(1);
+    const FieldDescriptor* value_field = descriptor->FindFieldByNumber(2);
+    
+    if (type_url_field && value_field && 
+        reflection->HasField(*this, type_url_field) && 
+        reflection->HasField(*this, value_field)) {
+      
+      std::string type_url = reflection->GetString(*this, type_url_field);
+      std::string serialized_value = reflection->GetString(*this, value_field);
+      
+      // Hash the type URL
+      hash = XXH64(type_url.data(), type_url.size(), hash);
+      
+      // Try to parse and hash the unpacked message for consistency
+      // This ensures that Any messages with same content produce same hash
+      // regardless of serialization order in the value field
+      try {
+        // Create a temporary message from the serialized value
+        DynamicMessageFactory factory;
+        const Descriptor* value_descriptor = 
+            factory.GetPrototype(descriptor)->GetDescriptor()->file()->pool()
+                    ->FindMessageTypeByName(internal::ExtractTypeNameFromUrl(type_url));
+        
+        if (value_descriptor) {
+          std::unique_ptr<Message> unpacked_message(
+              factory.GetPrototype(value_descriptor)->New());
+          if (unpacked_message->ParseFromString(serialized_value)) {
+            // Hash the unpacked message content
+            uint64_t unpacked_message_hash = unpacked_message->GetCachedHashValue();
+            hash = XXH64(&unpacked_message_hash, sizeof(unpacked_message_hash), hash);
+          } else {
+            // If parsing fails, hash the raw serialized value
+            hash = XXH64(serialized_value.data(), serialized_value.size(), hash);
+          }
+        } else {
+          // If type not found, hash the raw serialized value
+          hash = XXH64(serialized_value.data(), serialized_value.size(), hash);
+        }
+      } catch (...) {
+        // If any error occurs, fall back to hashing the raw value
+        hash = XXH64(serialized_value.data(), serialized_value.size(), hash);
+      }
+      
+      // Skip normal field processing for Any types since we've handled them specially
+      return hash;
+    }
   }
   
   // Iterate through all fields and hash their values recursively
@@ -365,6 +400,7 @@ uint64_t Message::ComputeHashValue() const {
       if (field->is_map()) {
         // For map fields, use MapField to access the underlying map data
         // This provides better performance and guarantees consistent ordering
+        const internal::MapFieldBase* map_field = reflection->GetMapData(*this, field);
         
         // Get key and value field descriptors
         const Descriptor* map_entry_desc = field->message_type();
@@ -372,7 +408,7 @@ uint64_t Message::ComputeHashValue() const {
         const FieldDescriptor* value_field = map_entry_desc->field(1); // value field
         
         // Check if map value is message type
-        bool is_value_message = IsMapValueMessageTyped(field);
+        bool is_value_message = internal::IsMapValueMessageTyped(field);
         
         std::vector<std::pair<uint64_t, uint64_t>> map_entries;
         
