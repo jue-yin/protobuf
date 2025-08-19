@@ -336,7 +336,7 @@ uint64_t Message::ComputeHashValue() const {
       
       // Hash the type URL
       hash = XXH64(type_url.data(), type_url.size(), hash);
-      
+      /*
       // Try to parse and hash the unpacked message for consistency
       // This ensures that Any messages with same content produce same hash
       // regardless of serialization order in the value field
@@ -366,7 +366,11 @@ uint64_t Message::ComputeHashValue() const {
         // If any error occurs, fall back to hashing the raw value
         hash = XXH64(serialized_value.data(), serialized_value.size(), hash);
       }
-      
+      */
+
+      // Skip the any parsing and just hash the serialized value
+      hash = XXH64(serialized_value.data(), serialized_value.size(), hash);
+
       // Skip normal field processing for Any types since we've handled them specially
       return hash;
     }
