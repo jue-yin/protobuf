@@ -62,6 +62,7 @@
 #include "google/protobuf/wire_format_lite.h"
 #include "google/protobuf/dynamic_message.h"
 #include "xxhash.h"
+#include "google/protobuf/io/coded_stream.h"
 
 // Must be included last.
 #include "google/protobuf/port_def.inc"
@@ -322,7 +323,10 @@ uint64_t Message::ComputeHashValue() const {
   // Special handling for google.protobuf.Any type
   if (descriptor->full_name() == "google.protobuf.Any") {
     std::string serialized_value;
-    SerializeToString(&serialized_value);
+    io::StringOutputStream output(&serialized_value);
+    io::CodedOutputStream out(&output);
+    out.SetSerializationDeterministic(true);
+    SerializePartialToCodedStream(&out);
     hash = XXH64(serialized_value.data(), serialized_value.size(), hash);
     return hash;
   }
