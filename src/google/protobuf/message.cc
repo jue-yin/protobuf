@@ -322,52 +322,10 @@ uint64_t Message::ComputeHashValue() const {
   
   // Special handling for google.protobuf.Any type
   if (descriptor->full_name() == "google.protobuf.Any") {
-    // For Any types, we need to hash the unpacked content to ensure consistency
-    // This mimics TextFormat's approach of expanding Any messages
-    const Reflection* reflection = GetReflection();
-    const FieldDescriptor* type_url_field = descriptor->FindFieldByNumber(1);
-    const FieldDescriptor* value_field = descriptor->FindFieldByNumber(2);
-    
-    if (type_url_field && value_field && 
-        reflection->HasField(*this, type_url_field) && 
-        reflection->HasField(*this, value_field)) {
-      
-      std::string type_url = reflection->GetString(*this, type_url_field);
-      std::string serialized_value = reflection->GetString(*this, value_field);
-      
-      // Hash the type URL
-      hash = XXH64(type_url.data(), type_url.size(), hash);
-      
-      // Try to parse and hash the unpacked message for consistency
-      // This ensures that Any messages with same content produce same hash
-      // regardless of serialization order in the value field
-      try {
-        // Create a temporary message from the serialized value
-        DynamicMessageFactory factory;
-        const Descriptor* value_descriptor = 
-            factory.GetPrototype(descriptor)->GetDescriptor()->file()->pool()
-                    ->FindMessageTypeByName(internal::ExtractTypeNameFromUrl(type_url));
-        
-        if (value_descriptor) {
-          std::unique_ptr<Message> unpacked_message(
-              factory.GetPrototype(value_descriptor)->New());
-          static_cast<const Any*>(this)->UnpackTo(&unpacked_message);
-          // Hash the unpacked message content
-          uint64_t unpacked_message_hash = unpacked_message->GetCachedHashValue();
-          hash = XXH64(&unpacked_message_hash, sizeof(unpacked_message_hash), hash);
-         
-        } else {
-          // If type not found, hash the raw serialized value
-          hash = XXH64(serialized_value.data(), serialized_value.size(), hash);
-        }
-      } catch (...) {
-        // If any error occurs, fall back to hashing the raw value
-        hash = XXH64(serialized_value.data(), serialized_value.size(), hash);
-      }
-      
-      // Skip normal field processing for Any types since we've handled them specially
-      return hash;
-    }
+    std::string serialized_value;
+    SerializeToString(&serialized_value);
+    hash = XXH64(serialized_value.data(), serialized_value.size(), hash);
+    return hash;
   }
   
   // Iterate through all fields and hash their values recursively
