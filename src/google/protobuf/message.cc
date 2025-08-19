@@ -34,6 +34,7 @@
 
 #include "google/protobuf/message.h"
 
+#include <cstdio>
 #include <iostream>
 #include <stack>
 
@@ -150,9 +151,11 @@ uint64_t HashFieldValue(const Reflection* reflection, const Message& message,
     }
     default:{
       if(index >= 0){
+        fprintf(stderr, "Message::HashFieldValue: Unexpected repeated field type: %d\n", field->cpp_type());
         const Message& sub_message = reflection->GetRepeatedMessage(message, field, index);
         return sub_message.GetCachedHashValue();
       } else if (reflection->HasField(message, field)){
+        fprintf(stderr, "Message::HashFieldValue: Unexpected field type: %d\n", field->cpp_type());
         const Message& sub_message = reflection->GetMessage(message, field);
         return sub_message.GetCachedHashValue();
       }
@@ -355,14 +358,17 @@ uint64_t Message::ComputeHashValue() const {
             uint64_t unpacked_message_hash = unpacked_message->GetCachedHashValue();
             hash = XXH64(&unpacked_message_hash, sizeof(unpacked_message_hash), hash);
           } else {
+            fprintf(stderr, "Message::ComputeHashValue: Parsing failed for Any message: %s\n", serialized_value.c_str());
             // If parsing fails, hash the raw serialized value
             hash = XXH64(serialized_value.data(), serialized_value.size(), hash);
           }
         } else {
+          fprintf(stderr, "Message::ComputeHashValue: Type not found: %s\n", type_url.c_str());
           // If type not found, hash the raw serialized value
           hash = XXH64(serialized_value.data(), serialized_value.size(), hash);
         }
-      } catch (...) {
+      } catch (e) {
+        fprintf(stderr, "Message::ComputeHashValue: Error parsing Any message: %s\n", e.what());
         // If any error occurs, fall back to hashing the raw value
         hash = XXH64(serialized_value.data(), serialized_value.size(), hash);
       }
@@ -466,6 +472,7 @@ uint64_t Message::ComputeHashValue() const {
             }
             default:
               // Should not reach here for valid map key types
+              fprintf(stderr, "Message::ComputeHashValue: Unexpected map key type: %d\n", key_field->cpp_type());
               break;
           }
           
@@ -524,6 +531,7 @@ uint64_t Message::ComputeHashValue() const {
               }
               default:
                 // Should not reach here for valid map value types
+                fprintf(stderr, "Message::ComputeHashValue: Unexpected map value type: %d\n", value_field->cpp_type());
                 break;
             }
           }
