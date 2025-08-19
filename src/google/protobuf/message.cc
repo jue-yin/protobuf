@@ -351,7 +351,7 @@ uint64_t Message::ComputeHashValue() const {
         if (value_descriptor) {
           std::unique_ptr<Message> unpacked_message(
               factory.GetPrototype(value_descriptor)->New());
-          static_cast<const Any*>(this)->UnpackTo(unpacked_message.get());
+          static_cast<const Any*>(this)->UnpackTo(&unpacked_message);
           // Hash the unpacked message content
           uint64_t unpacked_message_hash = unpacked_message->GetCachedHashValue();
           hash = XXH64(&unpacked_message_hash, sizeof(unpacked_message_hash), hash);
