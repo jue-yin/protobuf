@@ -406,7 +406,6 @@ uint64_t Message::ComputeHashValue() const {
       if (field->is_map()) {
         // For map fields, use MapField to access the underlying map data
         // This provides better performance and guarantees consistent ordering
-        const internal::MapFieldBase* map_field = reflection->GetMapData(*this, field);
         
         // Get key and value field descriptors
         const Descriptor* map_entry_desc = field->message_type();
