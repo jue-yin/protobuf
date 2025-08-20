@@ -2258,6 +2258,10 @@ Message* Reflection::MutableMessage(Message* message,
       *result_holder = default_message->New(message->GetArenaForAllocation());
     }
     result = *result_holder;
+    // Wire parent pointer for hash cache propagation
+    if (result != nullptr) {
+      result->SetHashCacheParent(message);
+    }
     // Returning a mutable submessage; treat as mutation entry and invalidate caches.
     message->OnFieldModified();
     return result;

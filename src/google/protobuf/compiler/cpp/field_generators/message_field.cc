@@ -220,9 +220,11 @@ void SingularMessage::GenerateInlineAccessorDefinitions(io::Printer* p) const {
         "  }\n");
   }
   p->Emit(
+      "  if ($name$ != nullptr) { $name$->SetHashCacheParent(this); }\n"
       "$annotate_set$"
       "  // @@protoc_insertion_point(field_unsafe_arena_set_allocated"
       ":$pkg.Msg.field$)\n"
+      "  OnFieldModified();\n"
       "}\n");
   p->Emit(
       "inline $Submsg$* $Msg$::$release_name$() {\n"
@@ -267,6 +269,7 @@ void SingularMessage::GenerateInlineAccessorDefinitions(io::Printer* p) const {
   }
   p->Emit(
       "  }\n"
+      "  $cast_field_$->SetHashCacheParent(this);\n"
       "  return $cast_field_$;\n"
       "}\n"
       "inline $Submsg$* $Msg$::mutable_$name$() {\n"
@@ -274,6 +277,7 @@ void SingularMessage::GenerateInlineAccessorDefinitions(io::Printer* p) const {
       // to prepare split message allocation.
       "$PrepareSplitMessageForWrite$"
       "  $Submsg$* _msg = _internal_mutable_$name$();\n"
+      "  _msg->SetHashCacheParent(this);\n"
       "  OnFieldModified();\n"
       "$annotate_mutable$"
       "  // @@protoc_insertion_point(field_mutable:$pkg.Msg.field$)\n"
@@ -327,8 +331,10 @@ void SingularMessage::GenerateInlineAccessorDefinitions(io::Printer* p) const {
     p->Emit("  $field_$ = $name$;\n");
   }
   p->Emit(
+      "  if ($name$ != nullptr) { $name$->SetHashCacheParent(this); }\n"
       "$annotate_set$"
       "  // @@protoc_insertion_point(field_set_allocated:$pkg.Msg.field$)\n"
+      "  OnFieldModified();\n"
       "}\n");
 }
 
@@ -788,6 +794,7 @@ void RepeatedMessage::GenerateInlineAccessorDefinitions(io::Printer* p) const {
       "  // @@protoc_insertion_point(field_mutable:$pkg.Msg.field$)\n"
       "$StrongRef$;"
       "  $Submsg$* result = _internal_mutable_$name$()->Mutable(index);\n"
+      "  result->SetHashCacheParent(this);\n"
       "  OnFieldModified();\n"
       "  return result;\n"
       "}\n"
@@ -828,6 +835,7 @@ void RepeatedMessage::GenerateInlineAccessorDefinitions(io::Printer* p) const {
       "}\n"
       "inline $Submsg$* $Msg$::add_$name$() {\n"
       "  $Submsg$* _add = _internal_add_$name$();\n"
+      "  _add->SetHashCacheParent(this);\n"
       "  OnFieldModified();\n"
       "$annotate_add_mutable$"
       "  // @@protoc_insertion_point(field_add:$pkg.Msg.field$)\n"

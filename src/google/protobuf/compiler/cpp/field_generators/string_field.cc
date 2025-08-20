@@ -448,10 +448,13 @@ void SingularString::GenerateInlineAccessorDefinitions(io::Printer* p) const {
           //~ Don't use $Set$ here; we always want the std::string variant
           //~ regardless of whether this is a `bytes` field.
           $field_$.Set(value, $set_args$);
+          OnFieldModified();
         }
         inline std::string* $Msg$::_internal_mutable_$name$() {
           $update_hasbit$;
-          return $field_$.Mutable($lazy_args$, $set_args$);
+          auto* s = $field_$.Mutable($lazy_args$, $set_args$);
+          OnFieldModified();
+          return s;
         }
         inline std::string* $Msg$::$release_name$() {
           $annotate_release$;

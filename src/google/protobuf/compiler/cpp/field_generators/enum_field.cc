@@ -228,6 +228,7 @@ void SingularEnum::GenerateInlineAccessorDefinitions(io::Printer* p) const {
         $assert_valid$;
         $set_hasbit$;
         $field_$ = value;
+        OnFieldModified();
       }
     )cc");
   }

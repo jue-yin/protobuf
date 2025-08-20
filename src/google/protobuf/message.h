@@ -381,8 +381,17 @@ class PROTOBUF_EXPORT Message : public MessageLite {
   // Check if hash value is cached
   bool HasCachedHashValue() const;
   
-  // Called when a field is modified to clear cached hash value
-  virtual void OnFieldModified() const { ClearCachedHashValue(); }
+  // Called when a field is modified to clear cached hash value and propagate to parent
+  virtual void OnFieldModified() const {
+    ClearCachedHashValue();
+    if (hash_cache_parent_ != nullptr) {
+      hash_cache_parent_->OnFieldModified();
+    }
+  }
+
+  // Set/Get parent pointer used to propagate hash-cache invalidation upward
+  void SetHashCacheParent(const Message* parent) const { hash_cache_parent_ = const_cast<Message*>(parent); }
+  const Message* GetHashCacheParent() const { return hash_cache_parent_; }
   
  private:
   // This is called only by the default implementation of ByteSize(), to
@@ -443,6 +452,8 @@ class PROTOBUF_EXPORT Message : public MessageLite {
   // Hash caching support
   mutable uint64_t cached_hash_value_ = 0;
   mutable bool hash_cached_ = false;
+  // Parent used for propagating cache invalidations
+  mutable Message* hash_cache_parent_ = nullptr;
 
  protected:
   static uint64_t GetInvariantPerBuild(uint64_t salt);

@@ -251,6 +251,7 @@ void SingularPrimitive::GenerateInlineAccessorDefinitions(
       inline void $Msg$::_internal_set_$name$($Type$ value) {
         $set_hasbit$;
         $field_$ = value;
+        OnFieldModified();
       }
     )cc");
   }
@@ -450,6 +451,7 @@ void RepeatedPrimitive::GenerateInlineAccessorDefinitions(
     }
     inline void $Msg$::_internal_add_$name$($Type$ value) {
       _internal_mutable_$name$()->Add(value);
+      OnFieldModified();
     }
     inline const $pb$::RepeatedField<$Type$>& $Msg$::_internal_$name$() const {
       return $field_$;
