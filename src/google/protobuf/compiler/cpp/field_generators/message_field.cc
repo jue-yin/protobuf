@@ -274,6 +274,7 @@ void SingularMessage::GenerateInlineAccessorDefinitions(io::Printer* p) const {
       // to prepare split message allocation.
       "$PrepareSplitMessageForWrite$"
       "  $Submsg$* _msg = _internal_mutable_$name$();\n"
+      "  OnFieldModified();\n"
       "$annotate_mutable$"
       "  // @@protoc_insertion_point(field_mutable:$pkg.Msg.field$)\n"
       "  return _msg;\n"
@@ -786,14 +787,18 @@ void RepeatedMessage::GenerateInlineAccessorDefinitions(io::Printer* p) const {
       // TODO(dlj): move insertion points
       "  // @@protoc_insertion_point(field_mutable:$pkg.Msg.field$)\n"
       "$StrongRef$;"
-      "  return _internal_mutable_$name$()->Mutable(index);\n"
+      "  $Submsg$* result = _internal_mutable_$name$()->Mutable(index);\n"
+      "  OnFieldModified();\n"
+      "  return result;\n"
       "}\n"
       "inline $pb$::RepeatedPtrField< $Submsg$ >*\n"
       "$Msg$::mutable_$name$() {\n"
       "$annotate_mutable_list$"
       "  // @@protoc_insertion_point(field_mutable_list:$pkg.Msg.field$)\n"
       "$StrongRef$;"
-      "  return _internal_mutable_$name$();\n"
+      "  $pb$::RepeatedPtrField< $Submsg$ >* result = _internal_mutable_$name$();\n"
+      "  OnFieldModified();\n"
+      "  return result;\n"
       "}\n");
 
   if (opts_->safe_boundary_check) {
@@ -823,6 +828,7 @@ void RepeatedMessage::GenerateInlineAccessorDefinitions(io::Printer* p) const {
       "}\n"
       "inline $Submsg$* $Msg$::add_$name$() {\n"
       "  $Submsg$* _add = _internal_add_$name$();\n"
+      "  OnFieldModified();\n"
       "$annotate_add_mutable$"
       "  // @@protoc_insertion_point(field_add:$pkg.Msg.field$)\n"
       "  return _add;\n"

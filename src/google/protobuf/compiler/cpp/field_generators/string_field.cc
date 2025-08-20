@@ -427,12 +427,14 @@ void SingularString::GenerateInlineAccessorDefinitions(io::Printer* p) const {
           $PrepareSplitMessageForWrite$;
           $update_hasbit$;
           $field_$.$Set$(static_cast<Arg_&&>(arg), args..., $set_args$);
+          OnFieldModified();
           $annotate_set$;
           // @@protoc_insertion_point(field_set:$pkg.Msg.field$)
         }
         inline std::string* $Msg$::mutable_$name$() {
           $PrepareSplitMessageForWrite$;
           std::string* _s = _internal_mutable_$name$();
+          OnFieldModified();
           $annotate_mutable$;
           // @@protoc_insertion_point(field_mutable:$pkg.Msg.field$)
           return _s;
@@ -460,6 +462,7 @@ void SingularString::GenerateInlineAccessorDefinitions(io::Printer* p) const {
         inline void $Msg$::set_allocated_$name$(std::string* value) {
           $PrepareSplitMessageForWrite$;
           $set_allocated_impl$;
+          OnFieldModified();
           $annotate_set$;
           // @@protoc_insertion_point(field_set_allocated:$pkg.Msg.field$)
         }
@@ -833,17 +836,20 @@ void RepeatedString::GenerateInlineAccessorDefinitions(io::Printer* p) const {
             }
             inline void $Msg$::set_$name$(int index, const std::string& value) {
               _internal_mutable_$name$()->Mutable(index)->assign(value);
+              OnFieldModified();
               $annotate_set$;
               // @@protoc_insertion_point(field_set:$pkg.Msg.field$)
             }
             inline void $Msg$::set_$name$(int index, std::string&& value) {
               _internal_mutable_$name$()->Mutable(index)->assign(std::move(value));
+              OnFieldModified();
               $annotate_set$;
               // @@protoc_insertion_point(field_set:$pkg.Msg.field$)
             }
             inline void $Msg$::set_$name$(int index, const char* value) {
               $DCHK$(value != nullptr);
               _internal_mutable_$name$()->Mutable(index)->assign(value);
+              OnFieldModified();
               $annotate_set$;
               // @@protoc_insertion_point(field_set_char:$pkg.Msg.field$)
             }
@@ -851,39 +857,46 @@ void RepeatedString::GenerateInlineAccessorDefinitions(io::Printer* p) const {
                                           std::size_t size) {
               _internal_mutable_$name$()->Mutable(index)->assign(
                   reinterpret_cast<const char*>(value), size);
+              OnFieldModified();
               $annotate_set$;
               // @@protoc_insertion_point(field_set_pointer:$pkg.Msg.field$)
             }
             inline void $Msg$::set_$name$(int index, absl::string_view value) {
               _internal_mutable_$name$()->Mutable(index)->assign(value.data(),
                                                                  value.size());
+              OnFieldModified();
               $annotate_set$;
               // @@protoc_insertion_point(field_set_string_piece:$pkg.Msg.field$)
             }
             inline void $Msg$::add_$name$(const std::string& value) {
               _internal_mutable_$name$()->Add()->assign(value);
+              OnFieldModified();
               $annotate_add$;
               // @@protoc_insertion_point(field_add:$pkg.Msg.field$)
             }
             inline void $Msg$::add_$name$(std::string&& value) {
               _internal_mutable_$name$()->Add(std::move(value));
+              OnFieldModified();
               $annotate_add$;
               // @@protoc_insertion_point(field_add:$pkg.Msg.field$)
             }
             inline void $Msg$::add_$name$(const char* value) {
               $DCHK$(value != nullptr);
               _internal_mutable_$name$()->Add()->assign(value);
+              OnFieldModified();
               $annotate_add$;
               // @@protoc_insertion_point(field_add_char:$pkg.Msg.field$)
             }
             inline void $Msg$::add_$name$(const $byte$* value, std::size_t size) {
               _internal_mutable_$name$()->Add()->assign(
                   reinterpret_cast<const char*>(value), size);
+              OnFieldModified();
               $annotate_add$;
               // @@protoc_insertion_point(field_add_pointer:$pkg.Msg.field$)
             }
             inline void $Msg$::add_$name$(absl::string_view value) {
               _internal_mutable_$name$()->Add()->assign(value.data(), value.size());
+              OnFieldModified();
               $annotate_add$;
               // @@protoc_insertion_point(field_add_string_piece:$pkg.Msg.field$)
             }

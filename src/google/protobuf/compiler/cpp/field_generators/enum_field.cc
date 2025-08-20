@@ -196,6 +196,7 @@ void SingularEnum::GenerateInlineAccessorDefinitions(io::Printer* p) const {
     }
     inline void $Msg$::set_$name$($Enum$ value) {
       $PrepareSplitMessageForWrite$ _internal_set_$name$(value);
+      OnFieldModified();
       $annotate_set$;
       // @@protoc_insertion_point(field_set:$pkg.Msg.field$)
     }
@@ -369,11 +370,13 @@ void RepeatedEnum::GenerateInlineAccessorDefinitions(io::Printer* p) const {
     inline void $Msg$::set_$name$(int index, $Enum$ value) {
       $assert_valid$;
       _internal_mutable_$name$()->Set(index, value);
+      OnFieldModified();
       $annotate_set$
       // @@protoc_insertion_point(field_set:$pkg.Msg.field$)
     }
     inline void $Msg$::add_$name$($Enum$ value) {
       _internal_add_$name$(value);
+      OnFieldModified();
       $annotate_add$
       // @@protoc_insertion_point(field_add:$pkg.Msg.field$)
     }

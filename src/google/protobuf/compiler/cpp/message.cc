@@ -1083,6 +1083,7 @@ void MessageGenerator::GenerateFieldClear(const FieldDescriptor* field,
       format("$has_bits$[$has_array_index$] &= ~$has_mask$;\n");
     }
   }
+  format("OnFieldModified();\n");
   format("$annotate_clear$");
   format.Outdent();
   format("}\n");
@@ -3072,6 +3073,7 @@ void MessageGenerator::GenerateOneofClear(io::Printer* p) {
         "}\n"
         "$oneof_case$[$1$] = $2$_NOT_SET;\n",
         i, absl::AsciiStrToUpper(oneof->name()));
+    format("OnFieldModified();\n");
     format.Outdent();
     format(
         "}\n"
@@ -3178,6 +3180,9 @@ void MessageGenerator::GenerateSwap(io::Printer* p) {
             i);
       }
     }
+    format("OnFieldModified();\n");
+    format.Outdent();
+    format("}\n");
   } else {
     format("GetReflection()->Swap(this, other);");
   }
@@ -3481,6 +3486,7 @@ void MessageGenerator::GenerateCopyFrom(io::Printer* p) {
     format("Clear();\n");
   }
   format("MergeFrom(from);\n");
+  format("OnFieldModified();\n");
 
   format.Outdent();
   format("}\n");

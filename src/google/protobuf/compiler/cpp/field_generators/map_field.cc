@@ -173,7 +173,9 @@ void MapFieldGenerator::GenerateInlineAccessorDefinitions(
       "$classname$::mutable_$name$() {\n"
       "$annotate_mutable$"
       "  // @@protoc_insertion_point(field_mutable_map:$full_name$)\n"
-      "  return _internal_mutable_$name$();\n"
+      "  ::$proto_ns$::Map< $key_cpp$, $val_cpp$ >* result = _internal_mutable_$name$();\n"
+      "  OnFieldModified();\n"
+      "  return result;\n"
       "}\n");
 }
 
