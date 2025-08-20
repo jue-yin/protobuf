@@ -217,6 +217,7 @@ void SingularEnum::GenerateInlineAccessorDefinitions(io::Printer* p) const {
           set_has_$name$();
         }
         $field_$ = value;
+        OnFieldModified();
       }
     )cc");
   } else {

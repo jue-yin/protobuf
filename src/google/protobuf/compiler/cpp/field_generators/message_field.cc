@@ -234,6 +234,7 @@ void SingularMessage::GenerateInlineAccessorDefinitions(io::Printer* p) const {
       "  $clear_hasbit$\n"
       "  $Submsg$* temp = $cast_field_$;\n"
       "  $field_$ = nullptr;\n"
+      "  OnFieldModified();\n"
       "#ifdef PROTOBUF_FORCE_COPY_IN_RELEASE\n"
       "  auto* old =  reinterpret_cast<$pb$::MessageLite*>(temp);\n"
       "  temp = $pbi$::DuplicateIfNonNull(temp);\n"
@@ -253,6 +254,7 @@ void SingularMessage::GenerateInlineAccessorDefinitions(io::Printer* p) const {
       "  $clear_hasbit$\n"
       "  $Submsg$* temp = $cast_field_$;\n"
       "  $field_$ = nullptr;\n"
+      "  OnFieldModified();\n"
       "  return temp;\n"
       "}\n");
 

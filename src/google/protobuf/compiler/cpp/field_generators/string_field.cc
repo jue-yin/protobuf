@@ -292,6 +292,7 @@ void SingularString::ReleaseImpl(io::Printer* p) const {
         return nullptr;
       }
       clear_has_$oneof_name$();
+      OnFieldModified();
       return $field_$.Release();
     )cc");
     return;
@@ -299,6 +300,7 @@ void SingularString::ReleaseImpl(io::Printer* p) const {
 
   if (!HasHasbit(field_)) {
     p->Emit(R"cc(
+      OnFieldModified();
       return $field_$.Release();
     )cc");
     return;
@@ -310,6 +312,7 @@ void SingularString::ReleaseImpl(io::Printer* p) const {
         return nullptr;
       }
       $clear_hasbit$;
+      OnFieldModified();
 
       return $field_$.Release(GetArenaForAllocation(), _internal_$name$_donated());
     )cc");
@@ -321,6 +324,7 @@ void SingularString::ReleaseImpl(io::Printer* p) const {
       return nullptr;
     }
     $clear_hasbit$;
+    OnFieldModified();
   )cc");
 
   if (!EmptyDefault()) {
