@@ -68,9 +68,6 @@ void ReflectionOps::Copy(const Message& from, Message* to) {
   if (&from == to) return;
   Clear(to);
   Merge(from, to);
-  if(from.HasCachedHashValue()){
-    to->SetCachedHashValue(from.GetCachedHashValue());
-  }
 }
 
 void ReflectionOps::Merge(const Message& from, Message* to) {
