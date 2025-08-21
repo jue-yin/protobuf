@@ -155,7 +155,7 @@ void SingularMessage::GenerateAccessorDeclarations(io::Printer* p) const {
   Formatter format(p);
   format(
       "$DEPRECATED$ const $Submsg$& ${1$$name$$}$() const;\n"
-      "PROTOBUF_NODISCARD $DEPRECATED$ $Submsg$* "
+      "$DEPRECATED$ PROTOBUF_NODISCARD $Submsg$* "
       "${1$$release_name$$}$();\n",
       field_);
   format("$DEPRECATED$ $Submsg$* ${1$mutable_$name$$}$();\n",
@@ -220,11 +220,9 @@ void SingularMessage::GenerateInlineAccessorDefinitions(io::Printer* p) const {
         "  }\n");
   }
   p->Emit(
-      "  if ($name$ != nullptr) { $name$->SetHashCacheParent(this); }\n"
       "$annotate_set$"
       "  // @@protoc_insertion_point(field_unsafe_arena_set_allocated"
       ":$pkg.Msg.field$)\n"
-      "  OnFieldModified();\n"
       "}\n");
   p->Emit(
       "inline $Submsg$* $Msg$::$release_name$() {\n"
@@ -234,7 +232,6 @@ void SingularMessage::GenerateInlineAccessorDefinitions(io::Printer* p) const {
       "  $clear_hasbit$\n"
       "  $Submsg$* temp = $cast_field_$;\n"
       "  $field_$ = nullptr;\n"
-      "  OnFieldModified();\n"
       "#ifdef PROTOBUF_FORCE_COPY_IN_RELEASE\n"
       "  auto* old =  reinterpret_cast<$pb$::MessageLite*>(temp);\n"
       "  temp = $pbi$::DuplicateIfNonNull(temp);\n"
@@ -254,7 +251,6 @@ void SingularMessage::GenerateInlineAccessorDefinitions(io::Printer* p) const {
       "  $clear_hasbit$\n"
       "  $Submsg$* temp = $cast_field_$;\n"
       "  $field_$ = nullptr;\n"
-      "  OnFieldModified();\n"
       "  return temp;\n"
       "}\n");
 
@@ -271,7 +267,6 @@ void SingularMessage::GenerateInlineAccessorDefinitions(io::Printer* p) const {
   }
   p->Emit(
       "  }\n"
-      "  $cast_field_$->SetHashCacheParent(this);\n"
       "  return $cast_field_$;\n"
       "}\n"
       "inline $Submsg$* $Msg$::mutable_$name$() {\n"
@@ -279,8 +274,6 @@ void SingularMessage::GenerateInlineAccessorDefinitions(io::Printer* p) const {
       // to prepare split message allocation.
       "$PrepareSplitMessageForWrite$"
       "  $Submsg$* _msg = _internal_mutable_$name$();\n"
-      "  _msg->SetHashCacheParent(this);\n"
-      "  OnFieldModified();\n"
       "$annotate_mutable$"
       "  // @@protoc_insertion_point(field_mutable:$pkg.Msg.field$)\n"
       "  return _msg;\n"
@@ -333,10 +326,8 @@ void SingularMessage::GenerateInlineAccessorDefinitions(io::Printer* p) const {
     p->Emit("  $field_$ = $name$;\n");
   }
   p->Emit(
-      "  if ($name$ != nullptr) { $name$->SetHashCacheParent(this); }\n"
       "$annotate_set$"
       "  // @@protoc_insertion_point(field_set_allocated:$pkg.Msg.field$)\n"
-      "  OnFieldModified();\n"
       "}\n");
 }
 
@@ -795,19 +786,14 @@ void RepeatedMessage::GenerateInlineAccessorDefinitions(io::Printer* p) const {
       // TODO(dlj): move insertion points
       "  // @@protoc_insertion_point(field_mutable:$pkg.Msg.field$)\n"
       "$StrongRef$;"
-      "  $Submsg$* result = _internal_mutable_$name$()->Mutable(index);\n"
-      "  result->SetHashCacheParent(this);\n"
-      "  OnFieldModified();\n"
-      "  return result;\n"
+      "  return _internal_mutable_$name$()->Mutable(index);\n"
       "}\n"
       "inline $pb$::RepeatedPtrField< $Submsg$ >*\n"
       "$Msg$::mutable_$name$() {\n"
       "$annotate_mutable_list$"
       "  // @@protoc_insertion_point(field_mutable_list:$pkg.Msg.field$)\n"
       "$StrongRef$;"
-      "  $pb$::RepeatedPtrField< $Submsg$ >* result = _internal_mutable_$name$();\n"
-      "  OnFieldModified();\n"
-      "  return result;\n"
+      "  return _internal_mutable_$name$();\n"
       "}\n");
 
   if (opts_->safe_boundary_check) {
@@ -837,8 +823,6 @@ void RepeatedMessage::GenerateInlineAccessorDefinitions(io::Printer* p) const {
       "}\n"
       "inline $Submsg$* $Msg$::add_$name$() {\n"
       "  $Submsg$* _add = _internal_add_$name$();\n"
-      "  _add->SetHashCacheParent(this);\n"
-      "  OnFieldModified();\n"
       "$annotate_add_mutable$"
       "  // @@protoc_insertion_point(field_add:$pkg.Msg.field$)\n"
       "  return _add;\n"

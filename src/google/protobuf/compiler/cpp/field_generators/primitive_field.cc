@@ -221,7 +221,6 @@ void SingularPrimitive::GenerateInlineAccessorDefinitions(
     inline void $Msg$::set_$name$($Type$ value) {
       $PrepareSplitMessageForWrite$;
       _internal_set_$name$(value);
-      OnFieldModified();
       $annotate_set$;
       // @@protoc_insertion_point(field_set:$pkg.Msg.field$)
     }
@@ -251,7 +250,6 @@ void SingularPrimitive::GenerateInlineAccessorDefinitions(
       inline void $Msg$::_internal_set_$name$($Type$ value) {
         $set_hasbit$;
         $field_$ = value;
-        OnFieldModified();
       }
     )cc");
   }
@@ -426,12 +424,10 @@ void RepeatedPrimitive::GenerateInlineAccessorDefinitions(
     inline void $Msg$::set_$name$(int index, $Type$ value) {
       $annotate_set$;
       _internal_mutable_$name$()->Set(index, value);
-      OnFieldModified();
       // @@protoc_insertion_point(field_set:$pkg.Msg.field$)
     }
     inline void $Msg$::add_$name$($Type$ value) {
       _internal_add_$name$(value);
-      OnFieldModified();
       $annotate_add$;
       // @@protoc_insertion_point(field_add:$pkg.Msg.field$)
     }
@@ -451,7 +447,6 @@ void RepeatedPrimitive::GenerateInlineAccessorDefinitions(
     }
     inline void $Msg$::_internal_add_$name$($Type$ value) {
       _internal_mutable_$name$()->Add(value);
-      OnFieldModified();
     }
     inline const $pb$::RepeatedField<$Type$>& $Msg$::_internal_$name$() const {
       return $field_$;

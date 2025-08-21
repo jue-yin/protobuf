@@ -104,8 +104,6 @@ class MapFieldGenerator : public FieldGeneratorBase {
   void GenerateCopyAggregateInitializer(io::Printer* printer) const override;
   void GenerateAggregateInitializer(io::Printer* printer) const override;
   void GenerateDestructorCode(io::Printer* printer) const override;
-  void GenerateArenaDestructorCode(io::Printer* printer) const override;
-  ArenaDtorNeeds NeedsArenaDestructor() const override;
 
  private:
   bool has_required_fields_;
@@ -173,9 +171,7 @@ void MapFieldGenerator::GenerateInlineAccessorDefinitions(
       "$classname$::mutable_$name$() {\n"
       "$annotate_mutable$"
       "  // @@protoc_insertion_point(field_mutable_map:$full_name$)\n"
-      "  ::$proto_ns$::Map< $key_cpp$, $val_cpp$ >* result = _internal_mutable_$name$();\n"
-      "  OnFieldModified();\n"
-      "  return result;\n"
+      "  return _internal_mutable_$name$();\n"
       "}\n");
 }
 
@@ -306,11 +302,7 @@ void MapFieldGenerator::GenerateIsInitialized(io::Printer* printer) const {
 void MapFieldGenerator::GenerateConstexprAggregateInitializer(
     io::Printer* printer) const {
   Formatter format(printer, variables_);
-  if (HasDescriptorMethods(descriptor_->file(), options_)) {
-    format("/*decltype($field$)*/{::_pbi::ConstantInitialized()}");
-  } else {
-    format("/*decltype($field$)*/{}");
-  }
+  format("/*decltype($field$)*/{}");
 }
 
 void MapFieldGenerator::GenerateCopyAggregateInitializer(
@@ -343,22 +335,6 @@ void MapFieldGenerator::GenerateDestructorCode(io::Printer* printer) const {
   format("$field$.~MapField$lite$();\n");
 }
 
-void MapFieldGenerator::GenerateArenaDestructorCode(
-    io::Printer* printer) const {
-  if (NeedsArenaDestructor() == ArenaDtorNeeds::kNone) {
-    return;
-  }
-
-  Formatter format(printer, variables_);
-  // _this is the object being destructed (we are inside a static method here).
-  format("_this->$field$.ArenaDestruct();\n");
-}
-
-ArenaDtorNeeds MapFieldGenerator::NeedsArenaDestructor() const {
-  return HasDescriptorMethods(descriptor_->file(), options_)
-             ? ArenaDtorNeeds::kRequired
-             : ArenaDtorNeeds::kNone;
-}
 }  // namespace
 
 std::unique_ptr<FieldGeneratorBase> MakeMapGenerator(
