@@ -209,6 +209,7 @@ void Message::CopyFrom(const Message& from) {
     };
   }
   copy_to_from(*this, from);
+  ClearCachedHashValue();
 }
 
 void Message::CopyWithSourceCheck(Message& to, const Message& from) {
@@ -250,7 +251,8 @@ void Message::CheckInitialized() const {
 }
 
 void Message::DiscardUnknownFields() {
-  return ReflectionOps::DiscardUnknownFields(this);
+  ReflectionOps::DiscardUnknownFields(this);
+  ClearCachedHashValue();
 }
 
 const char* Message::_InternalParse(const char* ptr,
