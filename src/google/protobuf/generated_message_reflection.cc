@@ -1479,50 +1479,38 @@ Message* Reflection::ReleaseLast(Message* message,
                                  const FieldDescriptor* field) const {
   USAGE_CHECK_ALL(ReleaseLast, REPEATED, MESSAGE);
 
-  Message* released;
   if (field->is_extension()) {
-    released = static_cast<Message*>(
+    return static_cast<Message*>(
         MutableExtensionSet(message)->ReleaseLast(field->number()));
   } else {
     if (IsMapFieldInApi(field)) {
-      released = MutableRaw<MapFieldBase>(message, field)
+      return MutableRaw<MapFieldBase>(message, field)
                      ->MutableRepeatedField()
                      ->ReleaseLast<GenericTypeHandler<Message>>();
     } else {
-      released = MutableRaw<RepeatedPtrFieldBase>(message, field)
+      return MutableRaw<RepeatedPtrFieldBase>(message, field)
                      ->ReleaseLast<GenericTypeHandler<Message>>();
     }
   }
-
-
-#ifdef PROTOBUF_FORCE_COPY_IN_RELEASE
-  return MaybeForceCopy(message->GetArenaForAllocation(), released);
-#else   // PROTOBUF_FORCE_COPY_IN_RELEASE
-  return released;
-#endif  // !PROTOBUF_FORCE_COPY_IN_RELEASE
 }
 
 Message* Reflection::UnsafeArenaReleaseLast(
     Message* message, const FieldDescriptor* field) const {
   USAGE_CHECK_ALL(UnsafeArenaReleaseLast, REPEATED, MESSAGE);
 
-  Message* released;
   if (field->is_extension()) {
-    released = static_cast<Message*>(
+    return static_cast<Message*>(
         MutableExtensionSet(message)->UnsafeArenaReleaseLast(field->number()));
   } else {
     if (IsMapFieldInApi(field)) {
-      released = MutableRaw<MapFieldBase>(message, field)
+      return MutableRaw<MapFieldBase>(message, field)
           ->MutableRepeatedField()
           ->UnsafeArenaReleaseLast<GenericTypeHandler<Message>>();
     } else {
-      released = MutableRaw<RepeatedPtrFieldBase>(message, field)
+      return MutableRaw<RepeatedPtrFieldBase>(message, field)
           ->UnsafeArenaReleaseLast<GenericTypeHandler<Message>>();
     }
   }
-
-
-  return released;
 }
 
 void Reflection::SwapElements(Message* message, const FieldDescriptor* field,
@@ -2401,18 +2389,12 @@ Message* Reflection::MutableRepeatedMessage(Message* message,
                                                              index));
   } else {
     if (IsMapFieldInApi(field)) {
-      Message* m = MutableRaw<MapFieldBase>(message, field)
+      return MutableRaw<MapFieldBase>(message, field)
           ->MutableRepeatedField()
           ->Mutable<GenericTypeHandler<Message> >(index);
-
-    
-      return m;
     } else {
-      Message* m = MutableRaw<RepeatedPtrFieldBase>(message, field)
+      return MutableRaw<RepeatedPtrFieldBase>(message, field)
           ->Mutable<GenericTypeHandler<Message> >(index);
-
-    
-      return m;
     }
   }
 }
@@ -2453,9 +2435,6 @@ Message* Reflection::AddMessage(Message* message, const FieldDescriptor* field,
       // of AddAllocated.
       repeated->UnsafeArenaAddAllocated<GenericTypeHandler<Message> >(result);
     }
-
-
-  
     return result;
   }
 }
@@ -2477,8 +2456,6 @@ void Reflection::AddAllocatedMessage(Message* message,
     }
     repeated->AddAllocated<GenericTypeHandler<Message> >(new_entry);
   }
-
-
 }
 
 void Reflection::UnsafeArenaAddAllocatedMessage(Message* message,
@@ -2499,8 +2476,6 @@ void Reflection::UnsafeArenaAddAllocatedMessage(Message* message,
     }
     repeated->UnsafeArenaAddAllocated<GenericTypeHandler<Message>>(new_entry);
   }
-
-
 }
 
 void* Reflection::MutableRawRepeatedField(Message* message,
