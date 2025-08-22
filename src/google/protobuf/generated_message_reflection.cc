@@ -1423,8 +1423,6 @@ void Reflection::ClearField(Message* message,
       }
     }
   }
-  // Field cleared; invalidate cached hash.
-  message->OnFieldModified();
 }
 
 void Reflection::RemoveLast(Message* message,
@@ -1473,8 +1471,8 @@ void Reflection::RemoveLast(Message* message,
         break;
     }
   }
-  // Element removed; invalidate cached hash.
-  message->OnFieldModified();
+
+
 }
 
 Message* Reflection::ReleaseLast(Message* message,
@@ -1495,8 +1493,8 @@ Message* Reflection::ReleaseLast(Message* message,
                      ->ReleaseLast<GenericTypeHandler<Message>>();
     }
   }
-  // Element released; invalidate cached hash.
-  message->OnFieldModified();
+
+
 #ifdef PROTOBUF_FORCE_COPY_IN_RELEASE
   return MaybeForceCopy(message->GetArenaForAllocation(), released);
 #else   // PROTOBUF_FORCE_COPY_IN_RELEASE
@@ -1522,8 +1520,8 @@ Message* Reflection::UnsafeArenaReleaseLast(
           ->UnsafeArenaReleaseLast<GenericTypeHandler<Message>>();
     }
   }
-  // Element released; invalidate cached hash.
-  message->OnFieldModified();
+
+
   return released;
 }
 
@@ -1565,8 +1563,8 @@ void Reflection::SwapElements(Message* message, const FieldDescriptor* field,
         break;
     }
   }
-  // Element order changed; invalidate cached hash.
-  message->OnFieldModified();
+
+
 }
 
 namespace {
@@ -2258,12 +2256,7 @@ Message* Reflection::MutableMessage(Message* message,
       *result_holder = default_message->New(message->GetArenaForAllocation());
     }
     result = *result_holder;
-    // Wire parent pointer for hash cache propagation
-    if (result != nullptr) {
-      result->SetHashCacheParent(message);
-    }
-    // Returning a mutable submessage; treat as mutation entry and invalidate caches.
-    message->OnFieldModified();
+    
     return result;
   }
 }
@@ -2411,14 +2404,14 @@ Message* Reflection::MutableRepeatedMessage(Message* message,
       Message* m = MutableRaw<MapFieldBase>(message, field)
           ->MutableRepeatedField()
           ->Mutable<GenericTypeHandler<Message> >(index);
-      // Mutating element likely follows; invalidate cached hash.
-      message->OnFieldModified();
+
+    
       return m;
     } else {
       Message* m = MutableRaw<RepeatedPtrFieldBase>(message, field)
           ->Mutable<GenericTypeHandler<Message> >(index);
-      // Mutating element likely follows; invalidate cached hash.
-      message->OnFieldModified();
+
+    
       return m;
     }
   }
@@ -2461,8 +2454,8 @@ Message* Reflection::AddMessage(Message* message, const FieldDescriptor* field,
       repeated->UnsafeArenaAddAllocated<GenericTypeHandler<Message> >(result);
     }
 
-    // Adding a new submessage mutates content; invalidate caches.
-    message->OnFieldModified();
+
+  
     return result;
   }
 }
@@ -2484,8 +2477,8 @@ void Reflection::AddAllocatedMessage(Message* message,
     }
     repeated->AddAllocated<GenericTypeHandler<Message> >(new_entry);
   }
-  // Added allocated submessage; invalidate caches.
-  message->OnFieldModified();
+
+
 }
 
 void Reflection::UnsafeArenaAddAllocatedMessage(Message* message,
@@ -2506,8 +2499,8 @@ void Reflection::UnsafeArenaAddAllocatedMessage(Message* message,
     }
     repeated->UnsafeArenaAddAllocated<GenericTypeHandler<Message>>(new_entry);
   }
-  // Added allocated submessage (unsafe arena); invalidate caches.
-  message->OnFieldModified();
+
+
 }
 
 void* Reflection::MutableRawRepeatedField(Message* message,
@@ -2983,8 +2976,8 @@ void Reflection::ClearOneof(Message* message,
     }
 
     *MutableOneofCase(message, oneof_descriptor) = 0;
-    // Oneof cleared; invalidate cached hash.
-    message->OnFieldModified();
+
+  
   }
 }
 
@@ -3042,8 +3035,8 @@ void Reflection::SetField(Message* message, const FieldDescriptor* field,
   *MutableRaw<Type>(message, field) = value;
   real_oneof ? SetOneofCase(message, field) : SetBit(message, field);
   
-  // Clear cached hash value when field is modified
-  message->OnFieldModified();
+
+
 }
 
 template <typename Type>
@@ -3052,8 +3045,8 @@ Type* Reflection::MutableField(Message* message,
   schema_.InRealOneof(field) ? SetOneofCase(message, field)
                              : SetBit(message, field);
   
-  // Clear cached hash value when field is modified
-  message->OnFieldModified();
+
+
   
   return MutableRaw<Type>(message, field);
 }
@@ -3078,8 +3071,8 @@ void Reflection::SetRepeatedField(Message* message,
                                   Type value) const {
   MutableRaw<RepeatedField<Type> >(message, field)->Set(index, value);
   
-  // Clear cached hash value when repeated field is modified
-  message->OnFieldModified();
+
+
 }
 
 template <typename Type>
@@ -3089,8 +3082,8 @@ Type* Reflection::MutableRepeatedField(Message* message,
   RepeatedPtrField<Type>* repeated =
       MutableRaw<RepeatedPtrField<Type> >(message, field);
   
-  // Clear cached hash value when repeated field is modified
-  message->OnFieldModified();
+
+
   
   return repeated->Mutable(index);
 }
@@ -3100,8 +3093,8 @@ void Reflection::AddField(Message* message, const FieldDescriptor* field,
                           const Type& value) const {
   MutableRaw<RepeatedField<Type> >(message, field)->Add(value);
   
-  // Clear cached hash value when repeated field is modified
-  message->OnFieldModified();
+
+
 }
 
 template <typename Type>
@@ -3110,8 +3103,8 @@ Type* Reflection::AddField(Message* message,
   RepeatedPtrField<Type>* repeated =
       MutableRaw<RepeatedPtrField<Type> >(message, field);
   
-  // Clear cached hash value when repeated field is modified
-  message->OnFieldModified();
+
+
   
   return repeated->Add();
 }
@@ -3147,8 +3140,7 @@ MapFieldBase* Reflection::MutableMapData(Message* message,
   USAGE_CHECK(IsMapFieldInApi(field), "GetMapData",
               "Field is not a map field.");
   MapFieldBase* map = MutableRaw<MapFieldBase>(message, field);
-  // Mutating map data changes content; invalidate caches.
-  message->OnFieldModified();
+
   return map;
 }
 

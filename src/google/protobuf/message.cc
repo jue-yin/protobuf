@@ -180,8 +180,6 @@ void Message::MergeFrom(const Message& from) {
     };
   }
   merge_to_from(*this, from);
-  
-  ClearCachedHashValue();
 }
 
 void Message::CheckTypeAndMergeFrom(const MessageLite& other) {
@@ -209,7 +207,6 @@ void Message::CopyFrom(const Message& from) {
     };
   }
   copy_to_from(*this, from);
-  ClearCachedHashValue();
 }
 
 void Message::CopyWithSourceCheck(Message& to, const Message& from) {
@@ -227,7 +224,6 @@ std::string Message::GetTypeName() const {
 
 void Message::Clear() { 
   ReflectionOps::Clear(this); 
-  ClearCachedHashValue();
 }
 
 bool Message::IsInitialized() const {
@@ -252,7 +248,6 @@ void Message::CheckInitialized() const {
 
 void Message::DiscardUnknownFields() {
   ReflectionOps::DiscardUnknownFields(this);
-  ClearCachedHashValue();
 }
 
 const char* Message::_InternalParse(const char* ptr,
@@ -590,11 +585,6 @@ uint64_t Message::GetCachedHashValue() const {
     hash_cached_ = true;
   }
   return cached_hash_value_;
-}
-
-void Message::ClearCachedHashValue() const {
-  hash_cached_ = false;
-  cached_hash_value_ = 0;
 }
 
 bool Message::HasCachedHashValue() const {
