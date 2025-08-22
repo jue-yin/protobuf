@@ -377,9 +377,7 @@ class PROTOBUF_EXPORT Message : public MessageLite {
   
   // Check if hash value is cached
   bool HasCachedHashValue() const;
-  
 
-  
  private:
   // This is called only by the default implementation of ByteSize(), to
   // update the cached size.  If you override ByteSize(), you do not need

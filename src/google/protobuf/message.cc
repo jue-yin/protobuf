@@ -245,7 +245,7 @@ void Message::CheckInitialized() const {
 }
 
 void Message::DiscardUnknownFields() {
-  ReflectionOps::DiscardUnknownFields(this);
+  return ReflectionOps::DiscardUnknownFields(this);
 }
 
 const char* Message::_InternalParse(const char* ptr,

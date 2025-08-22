@@ -1471,8 +1471,6 @@ void Reflection::RemoveLast(Message* message,
         break;
     }
   }
-
-
 }
 
 Message* Reflection::ReleaseLast(Message* message,
@@ -1551,8 +1549,6 @@ void Reflection::SwapElements(Message* message, const FieldDescriptor* field,
         break;
     }
   }
-
-
 }
 
 namespace {
@@ -2244,7 +2240,6 @@ Message* Reflection::MutableMessage(Message* message,
       *result_holder = default_message->New(message->GetArenaForAllocation());
     }
     result = *result_holder;
-    
     return result;
   }
 }
@@ -2951,8 +2946,6 @@ void Reflection::ClearOneof(Message* message,
     }
 
     *MutableOneofCase(message, oneof_descriptor) = 0;
-
-  
   }
 }
 
@@ -3009,9 +3002,6 @@ void Reflection::SetField(Message* message, const FieldDescriptor* field,
   }
   *MutableRaw<Type>(message, field) = value;
   real_oneof ? SetOneofCase(message, field) : SetBit(message, field);
-  
-
-
 }
 
 template <typename Type>
@@ -3019,10 +3009,6 @@ Type* Reflection::MutableField(Message* message,
                                const FieldDescriptor* field) const {
   schema_.InRealOneof(field) ? SetOneofCase(message, field)
                              : SetBit(message, field);
-  
-
-
-  
   return MutableRaw<Type>(message, field);
 }
 
@@ -3045,9 +3031,6 @@ void Reflection::SetRepeatedField(Message* message,
                                   const FieldDescriptor* field, int index,
                                   Type value) const {
   MutableRaw<RepeatedField<Type> >(message, field)->Set(index, value);
-  
-
-
 }
 
 template <typename Type>
@@ -3056,10 +3039,6 @@ Type* Reflection::MutableRepeatedField(Message* message,
                                        int index) const {
   RepeatedPtrField<Type>* repeated =
       MutableRaw<RepeatedPtrField<Type> >(message, field);
-  
-
-
-  
   return repeated->Mutable(index);
 }
 
@@ -3067,9 +3046,6 @@ template <typename Type>
 void Reflection::AddField(Message* message, const FieldDescriptor* field,
                           const Type& value) const {
   MutableRaw<RepeatedField<Type> >(message, field)->Add(value);
-  
-
-
 }
 
 template <typename Type>
@@ -3077,10 +3053,6 @@ Type* Reflection::AddField(Message* message,
                            const FieldDescriptor* field) const {
   RepeatedPtrField<Type>* repeated =
       MutableRaw<RepeatedPtrField<Type> >(message, field);
-  
-
-
-  
   return repeated->Add();
 }
 
@@ -3114,9 +3086,7 @@ MapFieldBase* Reflection::MutableMapData(Message* message,
                                          const FieldDescriptor* field) const {
   USAGE_CHECK(IsMapFieldInApi(field), "GetMapData",
               "Field is not a map field.");
-  MapFieldBase* map = MutableRaw<MapFieldBase>(message, field);
-
-  return map;
+  return MutableRaw<MapFieldBase>(message, field);
 }
 
 const MapFieldBase* Reflection::GetMapData(const Message& message,
