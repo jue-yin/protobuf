@@ -1,0 +1,134 @@
+{
+	"backtraceGraph" : 
+	{
+		"commands" : 
+		[
+			"install"
+		],
+		"files" : 
+		[
+			"third_party/utf8_range/CMakeLists.txt"
+		],
+		"nodes" : 
+		[
+			{
+				"file" : 0
+			},
+			{
+				"command" : 0,
+				"file" : 0,
+				"line" : 69,
+				"parent" : 0
+			},
+			{
+				"command" : 0,
+				"file" : 0,
+				"line" : 73,
+				"parent" : 0
+			},
+			{
+				"command" : 0,
+				"file" : 0,
+				"line" : 84,
+				"parent" : 0
+			},
+			{
+				"command" : 0,
+				"file" : 0,
+				"line" : 89,
+				"parent" : 0
+			},
+			{
+				"command" : 0,
+				"file" : 0,
+				"line" : 94,
+				"parent" : 0
+			}
+		]
+	},
+	"installers" : 
+	[
+		{
+			"backtrace" : 1,
+			"component" : "Unspecified",
+			"destination" : "lib/cmake/utf8_range",
+			"exportName" : "utf8_range-targets",
+			"exportTargets" : 
+			[
+				{
+					"id" : "utf8_validity::@1949bdd3fdbe544e31e2",
+					"index" : 142
+				},
+				{
+					"id" : "utf8_range::@1949bdd3fdbe544e31e2",
+					"index" : 141
+				}
+			],
+			"paths" : 
+			[
+				"third_party/utf8_range/CMakeFiles/Export/6a8aaa924eb72d7c7b2716871eaf3a83/utf8_range-targets.cmake"
+			],
+			"type" : "export"
+		},
+		{
+			"backtrace" : 2,
+			"component" : "Unspecified",
+			"destination" : "lib",
+			"paths" : 
+			[
+				"third_party/utf8_range/libutf8_validity.a"
+			],
+			"targetId" : "utf8_validity::@1949bdd3fdbe544e31e2",
+			"targetIndex" : 142,
+			"type" : "target"
+		},
+		{
+			"backtrace" : 2,
+			"component" : "Unspecified",
+			"destination" : "lib",
+			"paths" : 
+			[
+				"third_party/utf8_range/libutf8_range.a"
+			],
+			"targetId" : "utf8_range::@1949bdd3fdbe544e31e2",
+			"targetIndex" : 141,
+			"type" : "target"
+		},
+		{
+			"backtrace" : 3,
+			"component" : "Unspecified",
+			"destination" : "lib/cmake/utf8_range",
+			"paths" : 
+			[
+				"build/third_party/utf8_range/utf8_range-config.cmake"
+			],
+			"type" : "file"
+		},
+		{
+			"backtrace" : 4,
+			"component" : "Unspecified",
+			"destination" : "lib/pkgconfig",
+			"paths" : 
+			[
+				"build/third_party/utf8_range/utf8_range.pc"
+			],
+			"type" : "file"
+		},
+		{
+			"backtrace" : 5,
+			"component" : "Unspecified",
+			"destination" : "include",
+			"paths" : 
+			[
+				"third_party/utf8_range/utf8_range.h",
+				"third_party/utf8_range/utf8_validity.h"
+			],
+			"type" : "file"
+		}
+	],
+	"paths" : 
+	{
+		"build" : "third_party/utf8_range",
+		"source" : "third_party/utf8_range"
+	}
+}

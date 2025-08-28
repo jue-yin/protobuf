@@ -1,0 +1,670 @@
+{
+	"archive" : {},
+	"artifacts" : 
+	[
+		{
+			"path" : "liblibtest_common_lite.a"
+		}
+	],
+	"backtrace" : 3,
+	"backtraceGraph" : 
+	{
+		"commands" : 
+		[
+			"add_library",
+			"include",
+			"target_link_libraries",
+			"add_custom_command",
+			"protobuf_generate",
+			"add_compile_options",
+			"include_directories"
+		],
+		"files" : 
+		[
+			"cmake/tests.cmake",
+			"CMakeLists.txt",
+			"cmake/protobuf-generate.cmake",
+			"cmake/utf8_range.cmake"
+		],
+		"nodes" : 
+		[
+			{
+				"file" : 1
+			},
+			{
+				"command" : 1,
+				"file" : 1,
+				"line" : 334,
+				"parent" : 0
+			},
+			{
+				"file" : 0,
+				"parent" : 1
+			},
+			{
+				"command" : 0,
+				"file" : 0,
+				"line" : 143,
+				"parent" : 2
+			},
+			{
+				"command" : 2,
+				"file" : 0,
+				"line" : 146,
+				"parent" : 2
+			},
+			{
+				"command" : 4,
+				"file" : 0,
+				"line" : 25,
+				"parent" : 2
+			},
+			{
+				"command" : 3,
+				"file" : 2,
+				"line" : 149,
+				"parent" : 5
+			},
+			{
+				"command" : 5,
+				"file" : 0,
+				"line" : 64,
+				"parent" : 2
+			},
+			{
+				"command" : 5,
+				"file" : 0,
+				"line" : 65,
+				"parent" : 2
+			},
+			{
+				"command" : 1,
+				"file" : 1,
+				"line" : 277,
+				"parent" : 0
+			},
+			{
+				"file" : 3,
+				"parent" : 9
+			},
+			{
+				"command" : 6,
+				"file" : 3,
+				"line" : 12,
+				"parent" : 10
+			},
+			{
+				"command" : 6,
+				"file" : 1,
+				"line" : 262,
+				"parent" : 0
+			}
+		]
+	},
+	"compileGroups" : 
+	[
+		{
+			"compileCommandFragments" : 
+			[
+				{
+					"fragment" : "-g -std=gnu++17 -arch arm64"
+				},
+				{
+					"backtrace" : 7,
+					"fragment" : "-DGOOGLE_PROTOBUF_FAKE_PLUGIN_PATH=\\\"/Users/jueyin.hsl/protobuf/build/fake_plugin\\\""
+				},
+				{
+					"backtrace" : 8,
+					"fragment" : "-DGOOGLE_PROTOBUF_TEST_PLUGIN_PATH=\\\"/Users/jueyin.hsl/protobuf/build/test_plugin\\\""
+				}
+			],
+			"includes" : 
+			[
+				{
+					"backtrace" : 11,
+					"path" : "/Users/jueyin.hsl/protobuf/third_party/utf8_range"
+				},
+				{
+					"backtrace" : 4,
+					"path" : "/Users/jueyin.hsl/protobuf/build/_deps/absl-src"
+				},
+				{
+					"backtrace" : 12,
+					"isSystem" : true,
+					"path" : "/Users/jueyin.hsl/protobuf/build"
+				},
+				{
+					"backtrace" : 12,
+					"isSystem" : true,
+					"path" : "/Users/jueyin.hsl/protobuf"
+				},
+				{
+					"backtrace" : 12,
+					"isSystem" : true,
+					"path" : "/Users/jueyin.hsl/protobuf/build/src"
+				},
+				{
+					"backtrace" : 12,
+					"isSystem" : true,
+					"path" : "/Users/jueyin.hsl/protobuf/src"
+				},
+				{
+					"backtrace" : 4,
+					"isSystem" : true,
+					"path" : "/Users/jueyin.hsl/protobuf/build/_deps/googletest-src/googlemock/include"
+				},
+				{
+					"backtrace" : 4,
+					"isSystem" : true,
+					"path" : "/Users/jueyin.hsl/protobuf/build/_deps/googletest-src/googlemock"
+				},
+				{
+					"backtrace" : 4,
+					"isSystem" : true,
+					"path" : "/Users/jueyin.hsl/protobuf/build/_deps/googletest-src/googletest/include"
+				},
+				{
+					"backtrace" : 4,
+					"isSystem" : true,
+					"path" : "/Users/jueyin.hsl/protobuf/build/_deps/googletest-src/googletest"
+				}
+			],
+			"language" : "CXX",
+			"languageStandard" : 
+			{
+				"backtraces" : 
+				[
+					4,
+					4
+				],
+				"standard" : "17"
+			},
+			"sourceIndexes" : 
+			[
+				1,
+				3,
+				5,
+				7,
+				9
+			]
+		}
+	],
+	"dependencies" : 
+	[
+		{
+			"backtrace" : 4,
+			"id" : "libprotobuf-lite::@6890427a1f51a3e7e1df"
+		},
+		{
+			"backtrace" : 6,
+			"id" : "protoc::@6890427a1f51a3e7e1df"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "gmock::@0f7bb11d64f3678238c7"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "gtest::@1ea2dfc0605fe3ab2a3f"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "log_severity::@289ef7ed9ae6f7208b42"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "raw_logging_internal::@289ef7ed9ae6f7208b42"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "spinlock_wait::@289ef7ed9ae6f7208b42"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "malloc_internal::@289ef7ed9ae6f7208b42"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "base::@289ef7ed9ae6f7208b42"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "throw_delegate::@289ef7ed9ae6f7208b42"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "strerror::@289ef7ed9ae6f7208b42"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "tracing_internal::@289ef7ed9ae6f7208b42"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "hashtablez_sampler::@de4a077cf7bddfa60d24"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "raw_hash_set::@de4a077cf7bddfa60d24"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "crc_cpu_detect::@c331fd372784d8f861cc"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "crc_internal::@c331fd372784d8f861cc"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "crc32c::@c331fd372784d8f861cc"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "crc_cord_state::@c331fd372784d8f861cc"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "stacktrace::@0cafaefae639f69ed03c"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "symbolize::@0cafaefae639f69ed03c"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "examine_stack::@0cafaefae639f69ed03c"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "debugging_internal::@0cafaefae639f69ed03c"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "demangle_internal::@0cafaefae639f69ed03c"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "decode_rust_punycode::@0cafaefae639f69ed03c"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "demangle_rust::@0cafaefae639f69ed03c"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "utf8_for_code_point::@0cafaefae639f69ed03c"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "leak_check::@0cafaefae639f69ed03c"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "flags_program_name::@129e0cb1ca9ff5084d98"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "flags_config::@129e0cb1ca9ff5084d98"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "flags_marshalling::@129e0cb1ca9ff5084d98"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "flags_commandlineflag_internal::@129e0cb1ca9ff5084d98"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "flags_commandlineflag::@129e0cb1ca9ff5084d98"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "flags_private_handle_accessor::@129e0cb1ca9ff5084d98"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "flags_reflection::@129e0cb1ca9ff5084d98"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "flags_internal::@129e0cb1ca9ff5084d98"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "hash::@6b2fcf82aa87b1350fec"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "city::@6b2fcf82aa87b1350fec"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "low_level_hash::@6b2fcf82aa87b1350fec"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "log_internal_check_op::@764809e23c9650e1cfee"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "log_internal_conditions::@764809e23c9650e1cfee"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "log_internal_format::@764809e23c9650e1cfee"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "log_internal_globals::@764809e23c9650e1cfee"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "log_internal_proto::@764809e23c9650e1cfee"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "log_internal_message::@764809e23c9650e1cfee"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "log_internal_log_sink_set::@764809e23c9650e1cfee"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "log_internal_nullguard::@764809e23c9650e1cfee"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "die_if_null::@764809e23c9650e1cfee"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "log_globals::@764809e23c9650e1cfee"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "log_initialize::@764809e23c9650e1cfee"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "log_sink::@764809e23c9650e1cfee"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "log_internal_structured_proto::@764809e23c9650e1cfee"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "vlog_config_internal::@764809e23c9650e1cfee"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "log_internal_fnmatch::@764809e23c9650e1cfee"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "int128::@b625aebeaa2e038a5e70"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "exponential_biased::@7a6441d0a7462853c769"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "random_distributions::@2b5b7155e9709f7cf443"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "random_seed_gen_exception::@2b5b7155e9709f7cf443"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "random_seed_sequences::@2b5b7155e9709f7cf443"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "random_internal_seed_material::@2b5b7155e9709f7cf443"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "random_internal_entropy_pool::@2b5b7155e9709f7cf443"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "random_internal_platform::@2b5b7155e9709f7cf443"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "random_internal_randen::@2b5b7155e9709f7cf443"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "random_internal_randen_slow::@2b5b7155e9709f7cf443"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "random_internal_randen_hwaes::@2b5b7155e9709f7cf443"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "random_internal_randen_hwaes_impl::@2b5b7155e9709f7cf443"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "status::@20a4cc48ccc72ac68f6d"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "statusor::@20a4cc48ccc72ac68f6d"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "string_view::@84bb1f0d63118b72008e"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "strings::@84bb1f0d63118b72008e"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "strings_internal::@84bb1f0d63118b72008e"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "str_format_internal::@84bb1f0d63118b72008e"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "cord_internal::@84bb1f0d63118b72008e"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "cordz_functions::@84bb1f0d63118b72008e"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "cordz_handle::@84bb1f0d63118b72008e"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "cordz_info::@84bb1f0d63118b72008e"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "cord::@84bb1f0d63118b72008e"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "graphcycles_internal::@cb909a736f44de4bd9ed"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "kernel_timeout_internal::@cb909a736f44de4bd9ed"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "synchronization::@cb909a736f44de4bd9ed"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "time::@35cf71f894430e3229c9"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "civil_time::@35cf71f894430e3229c9"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "time_zone::@35cf71f894430e3229c9"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "utf8_validity::@1949bdd3fdbe544e31e2"
+		}
+	],
+	"id" : "libtest_common_lite::@6890427a1f51a3e7e1df",
+	"name" : "libtest_common_lite",
+	"nameOnDisk" : "liblibtest_common_lite.a",
+	"paths" : 
+	{
+		"build" : ".",
+		"source" : "."
+	},
+	"sourceGroups" : 
+	[
+		{
+			"name" : "Header Files",
+			"sourceIndexes" : 
+			[
+				0,
+				2,
+				4,
+				6,
+				8
+			]
+		},
+		{
+			"name" : "Source Files",
+			"sourceIndexes" : 
+			[
+				1,
+				3,
+				5,
+				7,
+				9
+			]
+		},
+		{
+			"name" : "CMake Rules",
+			"sourceIndexes" : 
+			[
+				10,
+				11,
+				12,
+				13,
+				14
+			]
+		}
+	],
+	"sources" : 
+	[
+		{
+			"backtrace" : 3,
+			"isGenerated" : true,
+			"path" : "build/google/protobuf/map_lite_unittest.pb.h",
+			"sourceGroupIndex" : 0
+		},
+		{
+			"backtrace" : 3,
+			"compileGroupIndex" : 0,
+			"isGenerated" : true,
+			"path" : "build/google/protobuf/map_lite_unittest.pb.cc",
+			"sourceGroupIndex" : 1
+		},
+		{
+			"backtrace" : 3,
+			"isGenerated" : true,
+			"path" : "build/google/protobuf/only_one_enum_test.pb.h",
+			"sourceGroupIndex" : 0
+		},
+		{
+			"backtrace" : 3,
+			"compileGroupIndex" : 0,
+			"isGenerated" : true,
+			"path" : "build/google/protobuf/only_one_enum_test.pb.cc",
+			"sourceGroupIndex" : 1
+		},
+		{
+			"backtrace" : 3,
+			"isGenerated" : true,
+			"path" : "build/google/protobuf/unittest_import_lite.pb.h",
+			"sourceGroupIndex" : 0
+		},
+		{
+			"backtrace" : 3,
+			"compileGroupIndex" : 0,
+			"isGenerated" : true,
+			"path" : "build/google/protobuf/unittest_import_lite.pb.cc",
+			"sourceGroupIndex" : 1
+		},
+		{
+			"backtrace" : 3,
+			"isGenerated" : true,
+			"path" : "build/google/protobuf/unittest_import_public_lite.pb.h",
+			"sourceGroupIndex" : 0
+		},
+		{
+			"backtrace" : 3,
+			"compileGroupIndex" : 0,
+			"isGenerated" : true,
+			"path" : "build/google/protobuf/unittest_import_public_lite.pb.cc",
+			"sourceGroupIndex" : 1
+		},
+		{
+			"backtrace" : 3,
+			"isGenerated" : true,
+			"path" : "build/google/protobuf/unittest_lite.pb.h",
+			"sourceGroupIndex" : 0
+		},
+		{
+			"backtrace" : 3,
+			"compileGroupIndex" : 0,
+			"isGenerated" : true,
+			"path" : "build/google/protobuf/unittest_lite.pb.cc",
+			"sourceGroupIndex" : 1
+		},
+		{
+			"backtrace" : 0,
+			"isGenerated" : true,
+			"path" : "build/google/protobuf/map_lite_unittest.pb.h.rule",
+			"sourceGroupIndex" : 2
+		},
+		{
+			"backtrace" : 0,
+			"isGenerated" : true,
+			"path" : "build/google/protobuf/only_one_enum_test.pb.h.rule",
+			"sourceGroupIndex" : 2
+		},
+		{
+			"backtrace" : 0,
+			"isGenerated" : true,
+			"path" : "build/google/protobuf/unittest_import_lite.pb.h.rule",
+			"sourceGroupIndex" : 2
+		},
+		{
+			"backtrace" : 0,
+			"isGenerated" : true,
+			"path" : "build/google/protobuf/unittest_import_public_lite.pb.h.rule",
+			"sourceGroupIndex" : 2
+		},
+		{
+			"backtrace" : 0,
+			"isGenerated" : true,
+			"path" : "build/google/protobuf/unittest_lite.pb.h.rule",
+			"sourceGroupIndex" : 2
+		}
+	],
+	"type" : "STATIC_LIBRARY"
+}
